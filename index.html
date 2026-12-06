@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Günlük İngilizce Bulmaca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bir gazetenin bulmaca köşesi — net, sakin, oyunlu ama gürültüsüz
+   IDEA: her sabah değişen basılı çengel bulmaca sayfası, ama dokunarak çözülen
+   PICTURE: bulmaca ızgarasının kendisi, ilk ekranın merkezinde
+   COLOUR and TYPE: beyaz kağıt, siyah ızgara, sinyal kırmızısı ok ve vurgu; Archivo geniş + Inter
+   LAYOUT: üstte seviye sekmeleri ve tarih, ortada ızgara, altında aktif ipucu ve tuşlar, sonra ipucu listesi */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#111,#cfcfcf);--cl:light-dark(#eef1f6,#22262e);--clt:light-dark(#1d2a4d,#c9d4f2);--blk:light-dark(#1b1b1b,#3a3a3a);--red:light-dark(#e4002b,#ff4d63);--sel:light-dark(#ffe9a8,#5b4a12);--word:light-dark(#fff6d6,#2c2714);--ok:light-dark(#0a8f4e,#3ed68a);--cell:light-dark(#fff,#161616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,.num,.lt{font-family:Archivo,Inter,sans-serif;font-stretch:112%}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:720px;margin:0 auto;padding:20px 16px 8px}
+.ttl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;row-gap:6px;gap:12px;flex-wrap:wrap;border-top:6px solid var(--ink);padding-top:10px}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0;font-weight:850;text-wrap:balance}
+.dt{display:flex;align-items:center;gap:4px}
+.dt button{width:44px;height:44px;border:0;background:none;font-size:22px;border-radius:8px}
+.dt button:disabled{opacity:.25;cursor:default}
+.dt button:focus-visible,.lv button:focus-visible,.act button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mode{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.mode button{min-height:44px;border:0;background:none;padding:0 14px;font-weight:600;font-size:15px}
+.mode button[aria-pressed=true]{background:var(--red);color:#fff}
+body.mch #dtw{display:none}
+body.mch:not(.inmap) .top{display:none}
+body.mch:not(.inmap) .play{padding-top:4px}
+body.mch:not(.inmap){--chrome:190px}
+@media(max-width:600px){.play{padding:4px 8px 0}.meta{margin:0 0 4px;font-size:13px}.bar>div{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}.cl button{width:40px;height:40px}#ctext{font-size:16px}.act{margin-top:6px}#grid{border-width:2px}}
+#dlab{font-weight:600;min-width:9.5em;text-align:center;font-size:15px}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.lv button{min-height:52px;border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:4px 6px;display:grid;line-height:1.15}
+.lv b{font-family:Archivo,Inter,sans-serif;font-size:20px;font-weight:850}
+.lv small{font-size:12.5px;color:var(--mut)}
+.lv button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lv button[aria-pressed=true] small{color:inherit;opacity:.8}
+.lv .dn::after{content:" ✓";color:var(--ok)}
+.lv .pg{font-size:12px;font-weight:600;color:var(--red)}
+.lv button[aria-pressed=true] .pg{color:inherit}
+</style>
+<header class="top">
+  <div class="ttl">
+    <div class="mode" id="mode" role="group" aria-label="Oyun türü"><button data-m="ch">Bölümler</button><button data-m="day">Günün bulmacası</button></div>
+    <div class="dt" id="dtw"><button id="prev" aria-label="Önceki gün">‹</button><span id="dlab"></span><button id="next" aria-label="Sonraki gün">›</button></div>
+  </div>
+  <div class="lv" id="lv" role="group" aria-label="Seviye"></div>
+</header>
+
+<style>
+.play{max-width:720px;margin:0 auto;padding:8px 16px 0}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);margin:6px 0 8px}
+.meta .num{color:var(--ink);font-weight:700}
+.wrap{position:relative}
+#grid{width:min(100%,calc((100svh - var(--chrome,330px))*9/11));min-width:min(100%,300px);margin:0 auto;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:2.5px solid var(--line);background:var(--line);gap:1px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.c{position:relative;aspect-ratio:1;background:var(--cell);display:grid;place-items:center}
+.c.l{cursor:pointer}
+.c.k{background:var(--blk)}
+.c.q{background:var(--cl);color:var(--clt);display:flex;flex-direction:column;cursor:pointer;padding:1px}
+.c.q span{flex:1;width:100%;display:grid;place-items:center;text-align:center;font-size:clamp(8.5px,2.35vw,12px);line-height:1.02;letter-spacing:-.01em;overflow:hidden;word-break:normal;hyphens:manual}
+.c.q span+span{border-top:1px solid color-mix(in srgb,var(--clt) 30%,transparent)}
+.c.q span.on{background:var(--sel);color:var(--ink)}
+.lt{font-size:clamp(17px,4.2vw,28px);font-weight:800;line-height:1}
+.c.w{background:var(--word)}.c.s{background:var(--sel)}
+.c.bad .lt{color:var(--red);text-decoration:line-through 2px}
+.c.rev .lt{color:var(--mut)}
+.c.good .lt{color:var(--ok)}
+.ar{position:absolute;width:30%;height:30%;color:var(--red);pointer-events:none}
+.ar.r{left:-1px;top:35%}.ar.d{top:-1px;left:35%}.ar.br{left:0;top:0}.ar.bd{left:0;top:38%}
+#ki{position:absolute;opacity:0;left:0;top:0;width:1px;height:1px;font-size:16px;border:0;padding:0}
+#busy{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent);font-weight:600}
+#busy[hidden]{display:none}
+</style>
+<style>
+#map{max-width:720px;margin:0 auto;padding:14px 16px 40px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:14px}
+.mh h2{font:850 24px/1.1 Archivo,Inter,sans-serif;font-stretch:112%;margin:0}
+.mh span{color:var(--mut);font-size:14px;white-space:nowrap}
+#mgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#mgrid button{aspect-ratio:1;border:2px solid var(--line);border-radius:14px;background:var(--bg);display:grid;place-content:center;gap:2px;padding:0}
+#mgrid b{font:850 clamp(20px,5.5vw,30px)/1 Archivo,Inter,sans-serif;font-stretch:112%}
+#mgrid i{font-style:normal;font-size:13px;letter-spacing:1px;color:var(--red);line-height:1}
+#mgrid .dn{background:var(--cl);border-color:var(--cl)}
+#mgrid .cur{border-color:var(--red);border-width:3px;animation:pulse 1.6s ease-in-out infinite}
+#mgrid button:disabled{opacity:.3;cursor:default;border-style:dashed}
+#mgrid button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@keyframes pulse{50%{transform:scale(1.05)}}
+body.inmap .play,body.inmap .bar,body.inmap .list,body.inmap .help{display:none}
+body:not(.inmap) #map{display:none}
+.bk{border:0;background:none;color:var(--red);font-weight:700;font-size:15px;padding:8px 6px 8px 0;min-height:40px}
+body:not(.mch) .bk{display:none}
+#done button{margin-top:8px;min-height:44px;border:0;border-radius:10px;background:#fff;color:var(--ok);font-weight:700;padding:0 18px}
+</style>
+<section id="map"><div class="mh"><h2 id="mt"></h2><span id="ms"></span></div><div id="mgrid"></div></section>
+<main class="play">
+  <div class="meta"><span><button class="bk" id="back">‹ Bölümler</button> <span class="num" id="mlv">A1</span> · <span id="mcount"></span></span><span>Süre <span class="num" id="tm">0:00</span></span></div>
+  <div class="wrap">
+    <div id="grid" aria-label="Bulmaca ızgarası"></div>
+    <div id="busy">Bulmaca hazırlanıyor…</div>
+    <input id="ki" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Harf gir">
+  </div>
+</main>
+
+<style>
+.bar{position:sticky;bottom:0;z-index:3;background:var(--bg);border-top:2px solid var(--ink);margin-top:8px}
+.bar>div{max-width:720px;margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.cl{display:flex;align-items:center;gap:8px}
+.cl button{width:44px;height:44px;border:2px solid var(--line);background:none;border-radius:10px;font-size:20px;flex:none}
+#ctext{flex:1;text-align:center;font-weight:600;font-size:17px;line-height:1.25}
+#ctext small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.act{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}
+.act button{min-height:48px;font-size:16px!important;border:0;border-radius:10px;background:var(--cl);color:var(--clt);font-size:14px;font-weight:600;padding:4px}
+.act button.p{background:var(--red);color:#fff}
+#done{display:none;background:var(--ok);color:#fff;border-radius:10px;padding:10px 14px;margin-top:8px;font-weight:600;text-align:center}
+#done.on{display:block;animation:pop .4s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+</style>
+<div class="bar"><div>
+  <div class="cl"><button id="cp" aria-label="Önceki kelime">‹</button><div id="ctext" aria-live="polite">Bir kareye dokun</div><button id="cn" aria-label="Sonraki kelime">›</button></div>
+  <div class="act"><button id="bchk" class="p">Kontrol et</button></div>
+  <div id="done" role="status"></div>
+</div></div>
+
+<style>
+.list{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.list h2{font:800 18px/1.2 Archivo,Inter,sans-serif;font-stretch:112%;margin:0 0 6px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.list ol{list-style:none;margin:0;padding:0}
+.list li{padding:6px 4px;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.list li span:last-child{color:var(--mut);font-size:13px;white-space:nowrap}
+.list li.on{background:var(--word)}
+.list li.ok span:first-child{text-decoration:line-through;color:var(--mut)}
+.list li.ok span:last-child{color:var(--ok)}
+.help{max-width:720px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:14px}
+@media(max-width:600px){.list{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="list"><div><h2>Soldan sağa →</h2><ol id="la"></ol></div><div><h2>Yukarıdan aşağı ↓</h2><ol id="ld"></ol></div></section>
+<p class="help">İpuçları Türkçe, cevaplar İngilizce. Kırmızı ok kelimenin başladığı kareyi ve yönünü gösterir. Aynı kareye tekrar dokunursan yön değişir. Bir kutuya dokun ve klavyeden yaz. Bitirince "Kontrol et"e bas: yanlış harfler kırmızı olur. Hatasız bitirirsen 3 yıldız, en çok 3 yanlışla 2 yıldız alırsın. Bölümler sırayla açılır. "Günün bulmacası" her gün her seviyede yenilenir. İlerlemen bu cihazın tarayıcısında saklanır.</p>
+
+<script>
+const RAW={
+A1:`CAT=Kedi|DOG=Köpek|SUN=Güneş|SEA=Deniz|CAR=Araba|BUS=Otobüs|RED=Kırmızı|EGG=Yumurta|TEA=Çay|CUP=Fincan|HAT=Şapka|BED=Yatak|BAG=Çanta|PEN=Tükenmez kalem|BOX=Kutu|EYE=Göz|EAR=Kulak|ARM=Kol|LEG=Bacak|DAY=Gün|YES=Evet|NEW=Yeni|OLD=Eski / Yaşlı|BIG=Büyük|HOT=Sıcak|SAD=Üzgün|BAD=Kötü|RUN=Koşmak|SIT=Oturmak|EAT=Yemek yemek|SEE=Görmek|SAY=Söylemek|ASK=Sormak|BUY=Satın almak|TEN=On|TWO=İki|SIX=Altı|ONE=Bir|COW=İnek|PIG=Domuz|BEE=Arı|ANT=Karınca|ICE=Buz|SKY=Gökyüzü|KEY=Anahtar|TOY=Oyuncak|BOY=Erkek çocuk|MAN=Adam|SON=Oğul|AGE=Yaş|ALL=Hepsi|NOW=Şimdi|WHO=Kim|HOW=Nasıl|WHY=Neden|GO=Gitmek|UP=Yukarı|IN=İçinde|ON=Üstünde|NO=Hayır|ME=Beni|MY=Benim|WE=Biz|HE=O (erkek)|IT=O (nesne)|IS=-dir (tekil)|AM=-ım (I ...)|AN=Bir (sesli önü)|BE=Olmak|DO=Yapmak|HI=Selam|TO=-e doğru|AT=-de / -da|OR=Veya|OF=-nın / -nin|US=Bizi|SO=Bu yüzden|OK=Tamam|IF=Eğer|BY=Tarafından|YOU=Sen|SHE=O (kadın)|HER=Onun (kadın)|HIS=Onun (erkek)|HIM=Onu (erkek)|OUR=Bizim|NOT=Değil|CAN=-ebilmek|OUT=Dışarı|ARE=-siniz / -iz|ATE=Yedi (eat, geçmiş)|SAW=Gördü|RAN=Koştu|SAT=Oturdu|ZOO=Hayvanat bahçesi|OWL=Baykuş|FOX=Tilki|RAT=Sıçan|BAT=Yarasa|HEN=Tavuk (dişi)|PET=Evcil hayvan|TOE=Ayak parmağı|LIP=Dudak|ART=Sanat|JOB=İş|AIR=Hava|END=Son|TOP=Tepe / Üst|OIL=Yağ|MAP=Harita|NET=Ağ|POT=Tencere|JAM=Reçel|PIE=Turta|NUT=Fındık|FUN=Eğlence|WET=Islak|DRY=Kuru|FLY=Uçmak|CRY=Ağlamak|WIN=Kazanmak|CUT=Kesmek|PUT=Koymak|GET=Almak|TRY=Denemek|ROAD=Yol|TREE=Ağaç|BOOK=Kitap|DOOR=Kapı|FISH=Balık|BIRD=Kuş|MILK=Süt|RAIN=Yağmur|SNOW=Kar|STAR=Yıldız|MOON=Ay|HAND=El|FOOT=Ayak|HEAD=Baş|NOSE=Burun|FACE=Yüz|HAIR=Saç|CAKE=Pasta|RICE=Pirinç|SOUP=Çorba|MEAT=Et|SALT=Tuz|ROOM=Oda|HOME=Ev / Yuva|CITY=Şehir|PARK=Park|LAKE=Göl|TIME=Zaman|YEAR=Yıl|WEEK=Hafta|NAME=İsim|WORD=Kelime|GAME=Oyun|SONG=Şarkı|LION=Aslan|BEAR=Ayı|DUCK=Ördek|FROG=Kurbağa|ROSE=Gül|BLUE=Mavi|PINK=Pembe|COLD=Soğuk|FAST=Hızlı|SLOW=Yavaş|TALL=Uzun boylu|LONG=Uzun|EASY=Kolay|GOOD=İyi|NICE=Güzel / Hoş|OPEN=Açmak|READ=Okumak|SING=Şarkı söylemek|SWIM=Yüzmek|WALK=Yürümek|JUMP=Zıplamak|PLAY=Oynamak|COOK=Pişirmek|GIVE=Vermek|COME=Gelmek|LIKE=Sevmek / Gibi|LOVE=Aşk|WANT=İstemek|BABY=Bebek|GIRL=Kız|FOUR=Dört|FIVE=Beş|NINE=Dokuz|HERE=Burada|VERY=Çok|WITH=İle|NEAR=Yakın|OVER=Üzerinde|WATER=Su|BREAD=Ekmek|APPLE=Elma|CHAIR=Sandalye|TABLE=Masa|PHONE=Telefon|HOUSE=Ev|HORSE=At|SHEEP=Koyun|MOUSE=Fare|TIGER=Kaplan|HAPPY=Mutlu|SMALL=Küçük|GREEN=Yeşil|BLACK=Siyah|WHITE=Beyaz|THREE=Üç|SEVEN=Yedi|EIGHT=Sekiz|NIGHT=Gece|SLEEP=Uyumak|WRITE=Yazmak|DRINK=İçmek|MONEY=Para|SHOP=Dükkan|COAT=Palto|SHIRT=Gömlek|DRESS=Elbise|CLOCK=Duvar saati|PAPER=Kağıt|MUSIC=Müzik|EAST=Doğu|WEST=Batı|MOTHER=Anne|FATHER=Baba|SISTER=Kız kardeş|SCHOOL=Okul|FRIEND=Arkadaş|YELLOW=Sarı|ORANGE=Portakal|BANANA=Muz|TEACHER=Öğretmen|CHICKEN=Tavuk|KITCHEN=Mutfak`,
+A2:`TRAVEL=Seyahat etmek|FORGET=Unutmak|ANSWER=Cevap|LISTEN=Dinlemek|LEARN=Öğrenmek|TEACH=Öğretmek|DRIVE=Araba sürmek|CLEAN=Temiz|CLOSE=Kapatmak|LAUGH=Gülmek|SMILE=Gülümsemek|DANCE=Dans etmek|BUILD=İnşa etmek|CARRY=Taşımak|CATCH=Yakalamak|THROW=Fırlatmak|START=Başlamak|WATCH=İzlemek|LEMON=Limon|GRAPE=Üzüm|PEACH=Şeftali|ONION=Soğan|SUGAR=Şeker|HONEY=Bal|CHEESE=Peynir|BUTTER=Tereyağı|GARDEN=Bahçe|WINDOW=Pencere|STREET=Sokak|BRIDGE=Köprü|RIVER=Nehir|OCEAN=Okyanus|ISLAND=Ada|FOREST=Orman|FLOWER=Çiçek|GRASS=Çimen|CLOUD=Bulut|STORM=Fırtına|SPRING=İlkbahar|SUMMER=Yaz|AUTUMN=Sonbahar|WINTER=Kış|MONTH=Ay (takvim)|TODAY=Bugün|FAMILY=Aile|UNCLE=Amca / Dayı|AUNT=Teyze / Hala|CHILD=Çocuk|WOMAN=Kadın|DOCTOR=Doktor|FARMER=Çiftçi|DRIVER=Sürücü|KING=Kral|QUEEN=Kraliçe|SNAKE=Yılan|SHARK=Köpekbalığı|WHALE=Balina|RABBIT=Tavşan|MONKEY=Maymun|SOCKS=Çoraplar|SKIRT=Etek|GLOVE=Eldiven|PRICE=Fiyat|MARKET=Pazar|HOTEL=Otel|TICKET=Bilet|BEACH=Plaj|ANGRY=Kızgın|TIRED=Yorgun|HUNGRY=Aç|YOUNG=Genç|CHEAP=Ucuz|DIRTY=Kirli|EMPTY=Boş|HEAVY=Ağır|LIGHT=Işık / Hafif|QUIET=Sessiz|LOUD=Gürültülü|BRAVE=Cesur|SMART=Zeki|FUNNY=Komik|BROWN=Kahverengi|PURPLE=Mor|TWELVE=On iki|TWENTY=Yirmi|FIRST=Birinci|LAST=Son / Sonuncu|NEXT=Sonraki|NEVER=Asla|ALWAYS=Her zaman|OFTEN=Sık sık|AGAIN=Tekrar|THERE=Orada|WHERE=Nerede|WHEN=Ne zaman|ONLY=Sadece|ALSO=Ayrıca|FROM=-den / -dan|INTO=İçine|UNDER=Altında|AFTER=Sonra|BEFORE=Önce|HEART=Kalp|TOOTH=Diş|MOUTH=Ağız|FINGER=Parmak|BLOOD=Kan|DREAM=Rüya|STORY=Hikaye|PENCIL=Kurşun kalem|LETTER=Mektup / Harf|NUMBER=Sayı|PARTY=Parti|GIFT=Hediye|PLACE=Yer|WORLD=Dünya|PLANT=Bitki|STONE=Taş|GLASS=Cam / Bardak|PLATE=Tabak|SPOON=Kaşık|KNIFE=Bıçak|TOWEL=Havlu|SOAP=Sabun|MIRROR=Ayna|PILLOW=Yastık|WALLET=Cüzdan|PICTURE=Resim|CAMERA=Fotoğraf makinesi|NEWS=Haberler|OFFICE=Ofis|LESSON=Ders|HOLIDAY=Tatil|WEATHER=Hava durumu|DINNER=Akşam yemeği|LUNCH=Öğle yemeği|SALAD=Salata|TOMATO=Domates|POTATO=Patates|CARROT=Havuç|CHERRY=Kiraz|COFFEE=Kahve|JUICE=Meyve suyu|TRUE=Doğru|FALSE=Yanlış|READY=Hazır|SURE=Emin|BUSY=Meşgul|SAFE=Güvenli|FREE=Ücretsiz / Özgür|FULL=Dolu|DEEP=Derin|WIDE=Geniş|ALONE=Yalnız|ENTER=Girmek|EXIT=Çıkış|EVERY=Her|OTHER=Diğer|NOTE=Not|NEST=Yuva|TENT=Çadır|TEAM=Takım|TEST=Sınav|RACE=Yarış|RING=Yüzük|ROPE=İp|RIDE=Binmek|TAIL=Kuyruk|TOOL=Alet|SALE=İndirim|SEAT=Koltuk|SIDE=Yan taraf|SIGN=İşaret|NORTH=Kuzey|SOUTH=Güney|ERASER=Silgi|ANIMAL=Hayvan|ALARM=Alarm|ARTIST=Sanatçı|STAIRS=Merdiven|TASTE=Tat|TEETH=Dişler|OLIVE=Zeytin|OVEN=Fırın|REST=Dinlenmek|TEAR=Gözyaşı|EXAM=Sınav|WAIT=Beklemek|SELL=Satmak|LOSE=Kaybetmek|DRAW=Çizmek|FALL=Düşmek|GROW=Büyümek|HEAR=Duymak|FEEL=Hissetmek|NEED=İhtiyaç duymak|KNOW=Bilmek|FIND=Bulmak|KEEP=Tutmak|HELP=Yardım etmek|STOP=Durmak|LIVE=Yaşamak|MOVE=Taşınmak|TALK=Konuşmak|SEND=Göndermek|WASH=Yıkamak|TAKE=Almak|HILL=Tepe|SAND=Kum|ROCK=Kaya|GOLD=Altın|IRON=Demir / Ütü|WOOD=Tahta|FIRE=Ateş|HOPE=Umut|IDEA=Fikir|WIND=Rüzgar|ROOF=Çatı|WALL=Duvar|FARM=Çiftlik|TOWN=Kasaba|BOAT=Tekne|SHIP=Gemi|TRAIN=Tren|PLANE=Uçak|BIKE=Bisiklet|FORK=Çatal|DESK=Çalışma masası|PEAR=Armut|CORN=Mısır|LEAF=Yaprak|SEED=Tohum|WOLF=Kurt|DEER=Geyik|GOAT=Keçi|LAMB=Kuzu|NECK=Boyun|KNEE=Diz|BACK=Sırt|GREY=Gri|WARM=Ilık|HARD=Zor / Sert|RICH=Zengin|POOR=Fakir|KIND=Nazik|DARK=Karanlık|SOFT=Yumuşak|LATE=Geç|EARLY=Erken|ADD=Eklemek|AGO=Önce (zaman)|BIN=Çöp kutusu|CAP=Kep|DIG=Kazmak|DOT=Nokta|FAN=Vantilatör|FAT=Şişman|FIG=İncir|GAS=Gaz|GYM=Spor salonu|HIT=Vurmak|HUG=Sarılmak|ILL=Hasta|INK=Mürekkep|KID=Çocuk|LID=Kapak|LIE=Yalan|MAD=Deli|MIX=Karıştırmak|MUD=Çamur|NAP=Şekerleme|OFF=Kapalı|OWN=Kendi|PEA=Bezelye|RAW=Çiğ|RUG=Kilim|SKI=Kayak|SUM=Toplam|TIE=Kravat|TIP=Bahşiş|VAN=Minibüs|WEB=Örümcek ağı|LOW=Alçak|FAR=Uzak|FEW=Az sayıda|ANY=Herhangi|YET=Henüz|TOO=Fazla / De|WAY=Yol / Yöntem|ROW=Sıra|LAW=Kanun|WAR=Savaş|SET=Ayarlamak|LET=İzin vermek|PAY=Ödemek|ROD=Olta|TIN=Teneke|SPA=Kaplıca`,
+B1:`ABLE=Yapabilen|ADULT=Yetişkin|AFRAID=Korkmuş|AGREE=Katılmak|ALLOW=İzin vermek|ARGUE=Tartışmak|ARRIVE=Varmak|AVOID=Kaçınmak|AWARD=Ödül|AWARE=Farkında|BEHAVE=Davranmak|BELONG=Ait olmak|BORROW=Ödünç almak|BRAIN=Beyin|BREATH=Nefes|BRIEF=Kısa|BURN=Yanmak|CAREER=Kariyer|CAUSE=Neden olmak|CHOICE=Seçim|CHOOSE=Seçmek|CLAIM=İddia etmek|CLIMB=Tırmanmak|CLUE=İpucu|COAST=Sahil|CREW=Mürettebat|CROWD=Kalabalık|DAMAGE=Hasar|DEBT=Borç|DECIDE=Karar vermek|DELAY=Gecikme|DEGREE=Derece|DENY=İnkar etmek|DESERT=Çöl|DETAIL=Ayrıntı|DIET=Diyet|DOUBT=Şüphe|DUTY=Görev|EARN=Para kazanmak|EDIT=Düzenlemek|EFFORT=Çaba|ENEMY=Düşman|ENERGY=Enerji|ENJOY=Tadını çıkarmak|ESCAPE=Kaçmak|EVENT=Olay|EXACT=Tam / Kesin|EXIST=Var olmak|EXPECT=Beklemek|EXPERT=Uzman|FAIL=Başarısız olmak|FAIR=Adil|FAITH=İnanç|FAME=Şöhret|FEAR=Korku|FEE=Ücret|FIELD=Tarla / Alan|FIX=Tamir etmek|FLAG=Bayrak|FLAT=Daire / Düz|FOCUS=Odaklanmak|FORCE=Güç / Zorlamak|FUEL=Yakıt|GOAL=Hedef|GUESS=Tahmin etmek|GUEST=Misafir|GUIDE=Rehber|HABIT=Alışkanlık|HATE=Nefret etmek|HIDE=Saklanmak|HIRE=İşe almak|HONEST=Dürüst|HUGE=Kocaman|IGNORE=Görmezden gelmek|IMAGE=Görüntü|INVITE=Davet etmek|ISSUE=Sorun / Mesele|JOIN=Katılmak|JOKE=Şaka|JUDGE=Yargıç|LACK=Eksiklik|LEAD=Liderlik etmek|LEND=Ödünç vermek|LEVEL=Seviye|LIMIT=Sınır|LOAN=Kredi|LOCAL=Yerel|LUCK=Şans|MAIN=Ana / Başlıca|MEAL=Öğün|MEMORY=Hafıza|METHOD=Yöntem|MIND=Zihin|MISS=Özlemek|NATURE=Doğa|NOISE=Gürültü|NOVEL=Roman|OBEY=İtaat etmek|OFFER=Teklif|ORDER=Sipariş|OWNER=Sahip|PAIN=Acı|PASS=Geçmek|PATH=Patika|PEACE=Barış|POEM=Şiir|POET=Şair|POLITE=Kibar|PRAY=Dua etmek|PRIZE=Ödül|PROUD=Gururlu|PROVE=Kanıtlamak|PURE=Saf|RARE=Nadir|REACH=Ulaşmak|REAL=Gerçek|REASON=Sebep|REFUSE=Reddetmek|RELAX=Rahatlamak|RENT=Kira|REPAIR=Tamir|RESULT=Sonuç|RETIRE=Emekli olmak|RISK=Risk|ROLE=Rol|RULE=Kural|SAIL=Yelken açmak|SAVE=Kurtarmak / Biriktirmek|SCORE=Skor|SEASON=Mevsim|SECRET=Sır|SENSE=His / Anlam|SHAME=Utanç|SHARE=Paylaşmak|SHAPE=Şekil|SHORE=Kıyı|SILENT=Sessiz|SKILL=Beceri|SMELL=Koku|SOLVE=Çözmek|SOUL=Ruh|SPEED=Hız|SPEND=Harcamak|STEAL=Çalmak|STEP=Adım|STRESS=Stres|SUPPLY=Tedarik|TASK=Görev|THIEF=Hırsız|TIDY=Derli toplu|TONE=Ton|TRADE=Ticaret|TRUST=Güvenmek|TWIN=İkiz|UNION=Birlik|UPSET=Morali bozuk|USE=Kullanmak|VALUE=Değer|VIEW=Manzara|VOTE=Oy vermek|WASTE=İsraf|WEALTH=Servet|WEIGH=Tartmak|WISE=Bilge|WORRY=Endişelenmek|YOUTH=Gençlik|AIM=Amaç|AID=Yardım|ERA=Çağ|OAK=Meşe|TAX=Vergi|ODD=Tuhaf / Tek|RID=Kurtulmak|DUE=Vadesi gelmiş|EVE=Arife|RIB=Kaburga|AXE=Balta|BAN=Yasak|ACT=Rol yapmak|ADMIT=Kabul etmek|ALIVE=Canlı|ANGLE=Açı|ANKLE=Ayak bileği|APART=Ayrı|ASIDE=Bir kenara|ATTACK=Saldırı|BASE=Temel|BEAT=Yenmek|BLAME=Suçlamak|BOIL=Kaynatmak|BORED=Sıkılmış|BRAND=Marka|CALM=Sakin|CASH=Nakit|CHEAT=Hile yapmak|CRIME=Suç|DARE=Cesaret etmek|DEAL=Anlaşma|DEAR=Sevgili|EASE=Kolaylık|EDGE=Kenar|ELSE=Başka|EVEN=Bile|EVER=Hiç|NEAT=Düzenli|RATE=Oran|SEAL=Fok|ARMY=Ordu|AREA=Alan|ARREST=Tutuklamak|ASLEEP=Uykuda|ORAL=Sözlü|IDEAL=İdeal|ITEM=Madde / Eşya|NOTICE=Fark etmek|RISE=Yükselmek|SITE=Alan / Site|TIRE=Lastik|TOUR=Tur|STEEL=Çelik|ALIKE=Benzer|ALTER=Değiştirmek|ARISE=Ortaya çıkmak|ADOPT=Evlat edinmek|ANNOY=Kızdırmak|ERROR=Hata|HINT=İpucu|IDLE=Boşta|OMIT=Atlamak|RELY=Güvenmek|TREND=Eğilim|SPARE=Yedek|STEADY=Sabit|TREAT=Davranmak / İkram|LOYAL=Sadık|RIVAL=Rakip|ROUTE=Güzergah|RURAL=Kırsal|URBAN=Kentsel|TIDE=Gelgit|OATH=Yemin|DEED=Eylem|VOW=Yemin etmek|VET=Veteriner|ORE=Cevher|IRE=Öfke|TOLL=Geçiş ücreti|LEASE=Kiralamak|STEER=Yönlendirmek|NOBLE=Asil|RENEW=Yenilemek|REAR=Arka|RATIO=Oran|SANE=Aklı başında|STERN=Sert|TENANT=Kiracı`,
+B2:`ABSORB=Emmek|ABUSE=Kötüye kullanmak|ACCESS=Erişim|ACHIEVE=Başarmak|ADAPT=Uyum sağlamak|AGENDA=Gündem|ALERT=Uyanık|AMEND=Değiştirmek (yasa)|AMPLE=Bol|APPEAL=Çekicilik|ASSESS=Değerlendirmek|ASSET=Varlık|ASSIST=Yardım etmek|ASSUME=Varsaymak|ATTAIN=Elde etmek|AVERT=Önlemek|BIAS=Önyargı|BOLD=Cesur / Kalın|BOOST=Artırmak|BOUND=Bağlı / Mecbur|BREED=Yetiştirmek|BRISK=Canlı / Hızlı|BURDEN=Yük|CANDID=Açık sözlü|CEASE=Durdurmak|CLASH=Çatışma|CLUMSY=Sakar|COPE=Başa çıkmak|CRISIS=Kriz|CRUCIAL=Kritik|CRUDE=Ham|CURE=Tedavi|DECAY=Çürüme|DECLINE=Düşüş|DEFEAT=Yenilgi|DEPRIVE=Yoksun bırakmak|DERIVE=Türetmek|DIRE=Vahim|DISPUTE=Anlaşmazlık|DRAFT=Taslak|DREAD=Dehşet|DWELL=İkamet etmek|EAGER=İstekli|ELITE=Seçkin|EMERGE=Ortaya çıkmak|ENDURE=Dayanmak|ENSURE=Sağlamak|ENTIRE=Tüm|ERODE=Aşındırmak|EVADE=Kaçmak|EVOKE=Uyandırmak|EXCEED=Aşmak|EXPAND=Genişlemek|EXPOSE=Açığa çıkarmak|FAINT=Bayılmak|FATAL=Ölümcül|FIERCE=Şiddetli|FLAW=Kusur|FOSTER=Teşvik etmek|FRAGILE=Kırılgan|FRAUD=Dolandırıcılık|GAIN=Kazanç|GRANT=Hibe|GRASP=Kavramak|GRIEF=Keder|GUILT=Suçluluk|HARSH=Sert|HAZARD=Tehlike|HOSTILE=Düşmanca|IMPOSE=Dayatmak|INCUR=Maruz kalmak|INDEED=Gerçekten|INNATE=Doğuştan|INSIST=Israr etmek|IRONY=İroni|LEGACY=Miras|MERE=Salt|MERGE=Birleştirmek|MODEST=Alçakgönüllü|MOTIVE=Güdü|NAIVE=Saf|NOTION=Kavram|NOVICE=Acemi|OBTAIN=Elde etmek|ONSET=Başlangıç|OUTCOME=Sonuç|PERSIST=Sürmek|PLEA=Yakarış|PRIOR=Önceki|PROMPT=Hemen / Derhal|PURSUE=Peşinden gitmek|QUEST=Arayış|RAGE=Öfke|RALLY=Miting|RANGE=Aralık|RECALL=Hatırlamak|REIGN=Saltanat|REMEDY=Çare|RESIDE=İkamet etmek|RESORT=Tatil yeri|REVEAL=Ortaya koymak|RIGID=Katı|ROUTINE=Rutin|SCARCE=Kıt|SCOPE=Kapsam|SEIZE=Ele geçirmek|SHIFT=Vardiya / Kayma|SOLE=Tek / Biricik|STAKE=Pay / Hisse|STRIVE=Çabalamak|SUBTLE=İnce / Belli belirsiz|SUSTAIN=Sürdürmek|SWIFT=Süratli|TACKLE=Ele almak|TEDIOUS=Bıktırıcı|TENSE=Gergin|THRIVE=Gelişmek|TIMID=Çekingen|TRAIT=Özellik|URGE=Dürtü|URGENT=Acil|UTTER=Dile getirmek|VAGUE=Belirsiz|VAST=Uçsuz bucaksız|VENUE=Mekan|VERDICT=Hüküm|VIVID=Canlı / Parlak|WAGE=Ücret|WARY=Temkinli|YIELD=Verim|ZEAL=Şevk|ACUTE=Akut / Keskin|ADEPT=Usta|AISLE=Koridor|ALIEN=Yabancı|ALLY=Müttefik|AMID=Ortasında|ARID=Kurak|ASSERT=Öne sürmek|AVID=Hevesli|AWAIT=Beklemek|BLEAK=Kasvetli|CRAVE=Arzulamak|DENSE=Yoğun|DUAL=İkili|ELICIT=Ortaya çıkarmak|ENACT=Yürürlüğe koymak|ENTAIL=Gerektirmek|EPIC=Destansı|ETHIC=Ahlak ilkesi|EVIDENT=Belirgin|NOTED=Ünlü|OUST=Devirmek|OVERT=Açık / Aleni|RESENT=İçerlemek|TOIL=Zahmet|OMEN=Alamet|EDICT=Ferman|RITE=Ayin|VEIL=Peçe|VAIN=Kibirli / Boş|VILE=İğrenç|WRATH=Gazap|NAVAL=Denizcilik|ARENA=Arena|AUDIT=Denetim|TREATY=Antlaşma|SENATE=Senato|ORDEAL=Çile|OUTSET=Başlangıç|UNREST=Huzursuzluk|ERR=Hata yapmak|ODE=Övgü şiiri|AIL=Rahatsız etmek|ENVOY=Elçi|DEBRIS=Enkaz|DECREE=Kararname|DETER=Caydırmak|DEVOTE=Adamak|DILUTE=Seyreltmek|DIVERT=Saptırmak|DOCILE=Uysal|ELATED=Sevinçli|EMBARK=Başlamak|ERRATIC=Düzensiz|INERT=Hareketsiz|IRATE=Öfkeli|LENIENT=Hoşgörülü|LINGER=Oyalanmak|LUCID=Berrak|MUNDANE=Sıradan|OBSOLETE=Modası geçmiş|RIOT=İsyan|RUIN=Harabe|SCRUTINY=İnceleme|SLENDER=İnce|SOLEMN=Ciddi / Resmi|STALE=Bayat|TRIVIAL=Önemsiz|ASTUTE=Kurnaz|ADORN=Süslemek|ENTITY=Varlık|TIRADE=Söylev|RETAIN=Korumak|RETORT=Karşılık vermek|STRAIN=Gerginlik|ATONE=Kefaret ödemek`
+};
+const LEVELS=["A1","A2","B1","B2"];
+const DICT={};
+(()=>{const seen=new Set();for(const lv of LEVELS){DICT[lv]=[];for(const p of RAW[lv].split("|")){const i=p.indexOf("=");const w=p.slice(0,i).trim(),c=p.slice(i+1).trim();if(!/^[A-Z]{2,9}$/.test(w)||seen.has(w))continue;seen.add(w);DICT[lv].push([w,c]);}}})();
+
+const GW=9,GH=11;
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+function buildOnce(pool,rnd){
+  const L=[];for(let r=0;r<GH;r++)L.push(new Array(GW).fill(null));
+  const clue=new Map(),nolet=new Set(),dead=new Set(),used=new Set(),words=[],have=new Set();
+  const K=(r,c)=>r*GW+c;
+  const bylen={};
+  for(const it of pool){(bylen[it.w.length]=bylen[it.w.length]||[]).push(it);}
+  for(const k in bylen){const a=bylen[k];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+  const isLet=v=>v!==null&&v!=="#";
+  function runsOK(rows,cols,extra){
+    for(const rr of rows){let i=0;while(i<GW){if(isLet(L[rr][i])){let j=i;while(j<GW&&isLet(L[rr][j]))j++;if(j-i>=2){const key="A,"+rr+","+i+","+(j-i);if(!have.has(key)&&key!==extra)return false;}i=j;}else i++;}}
+    for(const cc of cols){let i=0;while(i<GH){if(isLet(L[i][cc])){let j=i;while(j<GH&&isLet(L[j][cc]))j++;if(j-i>=2){const key="D,"+i+","+cc+","+(j-i);if(!have.has(key)&&key!==extra)return false;}i=j;}else i++;}}
+    return true;
+  }
+  function tryPlace(w,d,r,c,slot){
+    const n=w.length,dr=d==="A"?0:1,dc=d==="A"?1:0;
+    const sr=slot==="R"?r:r+1,sc=slot==="R"?c+1:c;
+    const er=sr+dr*(n-1),ec=sc+dc*(n-1);
+    if(er>=GH||ec>=GW||sr>=GH||sc>=GW)return null;
+    if(L[r][c]!==null||dead.has(K(r,c)))return null;
+    const cl=clue.get(K(r,c));if(cl&&cl[slot])return null;
+    const nw=[];let cross=0;
+    for(let i=0;i<n;i++){const rr=sr+dr*i,cc=sc+dc*i;
+      if(clue.has(K(rr,cc))||nolet.has(K(rr,cc)))return null;
+      const cur=L[rr][cc];if(cur===null)nw.push([rr,cc,w[i]]);else if(cur!==w[i])return null;else cross++;}
+    if(cross===n)return null;
+    const b1=[sr-dr,sc-dc],b2=[er+dr,ec+dc];
+    for(const [a,b] of [b1,b2])if(a>=0&&b>=0&&a<GH&&b<GW&&isLet(L[a][b]))return null;
+    for(const [a,b,ch] of nw)L[a][b]=ch;
+    L[r][c]="#";
+    const rows=new Set([sr]),cols=new Set([sc]);for(const [a,b] of nw){rows.add(a);cols.add(b);}
+    const ok=runsOK(rows,cols,d+","+sr+","+sc+","+n);
+    L[r][c]=null;for(const [a,b] of nw)L[a][b]=null;
+    return ok?[nw.length,cross]:null;
+  }
+  function place(it,d,r,c,slot){
+    const w=it.w,n=w.length,dr=d==="A"?0:1,dc=d==="A"?1:0;
+    const sr=slot==="R"?r:r+1,sc=slot==="R"?c+1:c;
+    for(let i=0;i<n;i++)L[sr+dr*i][sc+dc*i]=w[i];
+    for(const [a,b] of [[sr-dr,sc-dc],[sr+dr*n,sc+dc*n]])if(a>=0&&b>=0&&a<GH&&b<GW&&!clue.has(K(a,b)))nolet.add(K(a,b));
+    const o=clue.get(K(r,c))||{};o[slot]={d,w,t:it.c,lv:it.lv};clue.set(K(r,c),o);
+    nolet.add(K(r,c));used.add(w);words.push({d,r:sr,c:sc,w,t:it.c,cr:r,cc:c,slot});have.add(d+","+sr+","+sc+","+n);
+  }
+  function firstEmpty(){for(let r=0;r<GH;r++)for(let c=0;c<GW;c++)if(L[r][c]===null&&!clue.has(K(r,c))&&!dead.has(K(r,c)))return [r,c];return null;}
+  for(;;){
+    const t=firstEmpty();if(!t)break;const [tr,tc]=t;
+    const opts=new Map();
+    for(const d of "AD"){const dr=d==="A"?0:1,dc=d==="A"?1:0;
+      for(let k=0;k<9;k++){const sr=tr-dr*k,sc=tc-dc*k;if(sr<0||sc<0)break;
+        const cs=d==="A"?[[sr,sc-1,"R"],[sr-1,sc,"B"]]:[[sr-1,sc,"B"],[sr,sc-1,"R"]];
+        for(const [cr,cc,s] of cs)if(cr>=0&&cc>=0){const key=d+cr+","+cc+s;if(!opts.has(key))opts.set(key,[d,cr,cc,s,k+1]);}}}
+    for(const d of "AD")for(const s of "RB"){const key=d+tr+","+tc+s;if(!opts.has(key))opts.set(key,[d,tr,tc,s,0]);}
+    const cands=[];
+    for(const [d,r,c,s,minlen] of opts.values()){
+      if(L[r][c]!==null)continue;
+      const dr=d==="A"?0:1,dc=d==="A"?1:0,sr=s==="R"?r:r+1,sc=s==="R"?c+1:c;
+      const pat=[];
+      for(let n=1;n<=9;n++){const rr=sr+dr*(n-1),cc=sc+dc*(n-1);
+        if(rr>=GH||cc>=GW||clue.has(K(rr,cc))||nolet.has(K(rr,cc))||(rr===r&&cc===c))break;
+        pat.push(L[rr][cc]);
+        if(n<2||n<minlen)continue;
+        for(const it of (bylen[n]||[])){
+          if(used.has(it.w))continue;
+          let m=true;for(let i=0;i<n;i++)if(pat[i]!==null&&pat[i]!==it.w[i]){m=false;break;}
+          if(!m)continue;
+          const res=tryPlace(it.w,d,r,c,s);
+          if(res){let sc2=res[0]+res[1]*4+rnd()*2+it.b;if(minlen===0)sc2-=1.5;if(clue.has(K(r,c)))sc2+=2;cands.push([sc2,it,d,r,c,s]);}
+        }
+      }
+    }
+    if(!cands.length){nolet.add(K(tr,tc));dead.add(K(tr,tc));continue;}
+    cands.sort((a,b)=>b[0]-a[0]);
+    const top=cands.slice(0,2),p=top[Math.floor(rnd()*top.length)];
+    place(p[1],p[2],p[3],p[4],p[5]);
+  }
+  let empt=0,cross=0;const A=new Set(),D=new Set();
+  for(const w of words)for(let i=0;i<w.w.length;i++)(w.d==="A"?A:D).add(w.d==="A"?K(w.r,w.c+i):K(w.r+i,w.c));
+  for(const k of A)if(D.has(k))cross++;
+  for(let r=0;r<GH;r++)for(let c=0;c<GW;c++)if(L[r][c]===null&&!clue.has(K(r,c)))empt++;
+  return {L,clue,words,empt,cross};
+}
+function generate(level,dateStr,attempts){
+  const li=LEVELS.indexOf(level),pool=[];
+  DICT[level].forEach(([w,c])=>pool.push({w,c,lv:level,b:5}));
+  for(let i=0;i<li;i++)DICT[LEVELS[i]].forEach(([w,c])=>{if(w.length<=3||(i===li-1&&w.length<=5))pool.push({w,c,lv:LEVELS[i],b:i===li-1?-1:-3});});
+  const rnd=mulberry(hashStr(level+"|"+dateStr));
+  let best=null;
+  for(let a=0;a<(attempts||40);a++){
+    const g=buildOnce(pool,rnd);
+    const own=g.words.filter(w=>DICT[level].some(x=>x[0]===w.w)).length;
+    g.score=g.empt*3-g.cross*0.5-own*2;
+    if(!best||g.score<best.score)best=g;
+  }
+  return best;
+}
+
+{
+const $=id=>document.getElementById(id);
+const NAMES={A1:"Başlangıç",A2:"Temel",B1:"Orta",B2:"İleri orta"};
+const MON=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const ld=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=ld(new Date());
+const NCH=50;
+const st={mode:"ch",ch:1,key:null,lv:"A1",date:today,g:null,ent:{},rev:{},bad:{},sel:null,dir:"A",sec:0,done:false};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+try{const p=store.get("cb:lv");if(p&&LEVELS.includes(p))st.lv=p;const m=store.get("cb:mode");if(m==="day")st.mode="day";}catch(e){}
+const pkey=()=>st.mode==="ch"?"ch"+st.ch:st.date;
+const rec=(l,k)=>store.get("cb:"+l+":"+k);
+const doneCount=l=>{let n=0;for(let i=1;i<=NCH;i++){if(rec(l,"ch"+i)?.done)n++;else break;}return n;};
+let cellWord={},timer=null;
+
+function drawLevels(){
+  document.body.classList.toggle("mch",st.mode==="ch");
+  for(const b of $("mode").children)b.setAttribute("aria-pressed",b.dataset.m===st.mode);
+  $("lv").innerHTML=LEVELS.map(l=>{const s=rec(l,st.date);const badge=st.mode==="ch"?`<span class="pg">${doneCount(l)}/${NCH}</span>`:`<small>${NAMES[l]}</small>`;return `<button data-l="${l}" aria-pressed="${l===st.lv}"><b class="${st.mode==="day"&&s&&s.done?"dn":""}">${l}</b>${badge}</button>`}).join("");
+}
+function dlabel(){const [y,m,d]=st.date.split("-").map(Number);$("dlab").textContent=(st.date===today?"Bugün · ":"")+d+" "+MON[m-1];$("next").disabled=st.date>=today;}
+function shift(n){const [y,m,d]=st.date.split("-").map(Number);const x=new Date(y,m-1,d+n);const s=ld(x);if(s>today)return;st.date=s;load();}
+
+function stars(s){return !s||!s.done?0:s.st||1;}
+function showMap(){
+  save();clearInterval(timer);st.g=null;st.key=null;drawLevels();document.body.classList.add("inmap");
+  const dn=doneCount(st.lv);let tot=0;let h="";
+  for(let i=1;i<=NCH;i++){const s=rec(st.lv,"ch"+i),sv=stars(s);tot+=sv;const open=i<=dn+1;
+    h+=`<button data-n="${i}" class="${sv?"dn":i===dn+1?"cur":""}" ${open?"":"disabled"} aria-label="Bölüm ${i}${sv?", "+sv+" yıldız":open?"":", kilitli"}"><b>${i}</b><i>${sv?"★".repeat(sv)+"☆".repeat(3-sv):""}</i></button>`;}
+  $("mgrid").innerHTML=h;$("mt").textContent=st.lv+" · "+NAMES[st.lv];$("ms").textContent=dn+"/"+NCH+" bölüm · "+tot+" ★";
+}
+function openCh(n){st.mode="ch";st.ch=n;document.body.classList.remove("inmap");load();window.scrollTo(0,0);}
+function load(){
+  save();clearInterval(timer);st.g=null;st.key=null;dlabel();drawLevels();document.body.classList.remove("inmap");
+  $("mlv").textContent=st.mode==="ch"?st.lv+" · Bölüm "+st.ch:st.lv+" · Günün bulmacası";
+  $("busy").hidden=false;$("done").className="";
+  setTimeout(()=>{
+    const key=pkey();if(document.body.classList.contains("inmap"))return;
+    st.g=generate(st.lv,key,40);st.key=key;
+    const s=rec(st.lv,key)||{};
+    st.ent=s.e||{};st.rev=s.r||{};st.bad={};st.sec=s.t||0;st.done=!!s.done;st.stars=s.st||0;st.miss=s.m||0;
+    index();render();
+    const w0=st.g.words.filter(w=>w.d==="A")[0]||st.g.words[0];st.sel=null;selectWord(w0,false);
+    $("busy").hidden=true;
+    if(st.done)showDone();else startTimer();
+  },30);
+}
+function index(){
+  cellWord={};
+  st.g.words.forEach((w,i)=>{for(let k=0;k<w.w.length;k++){const r=w.d==="A"?w.r:w.r+k,c=w.d==="A"?w.c+k:w.c;const key=r*GW+c;(cellWord[key]=cellWord[key]||{})[w.d]=i;}});
+  const a=st.g.words.filter(w=>w.d==="A").length;$("mcount").textContent=st.g.words.length+" kelime";
+}
+const SV={r:'<svg class="ar r" viewBox="0 0 10 10"><path d="M0 1 L7 5 L0 9z" fill="currentColor"/></svg>',
+d:'<svg class="ar d" viewBox="0 0 10 10"><path d="M1 0 L5 7 L9 0z" fill="currentColor"/></svg>',
+br:'<svg class="ar br" viewBox="0 0 10 10"><path d="M1.5 0 V5.5 H5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M5 2.5 L9 5.5 L5 8.5z" fill="currentColor"/></svg>',
+bd:'<svg class="ar bd" viewBox="0 0 10 10"><path d="M0 1.5 H5.5 V5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M2.5 5 L5.5 9 L8.5 5z" fill="currentColor"/></svg>'};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function render(){
+  const g=st.g,marks={};
+  g.words.forEach(w=>{const k=w.r*GW+w.c;const t=w.cr===w.r?(w.d==="A"?"r":"bd"):(w.d==="D"?"d":"br");(marks[k]=marks[k]||[]).push(t);});
+  let h="";
+  for(let r=0;r<GH;r++)for(let c=0;c<GW;c++){const k=r*GW+c;
+    if(g.clue.has(k)){const o=g.clue.get(k);const parts=["R","B"].filter(s=>o[s]);
+      h+=`<div class="c q" data-k="${k}">`+parts.map(s=>`<span data-s="${s}">${esc(o[s].t)}</span>`).join("")+"</div>";}
+    else if(g.L[r][c]===null)h+='<div class="c k"></div>';
+    else h+=`<div class="c l" data-k="${k}"><span class="lt"></span>${(marks[k]||[]).map(t=>SV[t]).join("")}</div>`;}
+  $("grid").innerHTML=h;
+  const li=d=>g.words.map((w,i)=>[w,i]).filter(([w])=>w.d===d).map(([w,i])=>`<li data-i="${i}"><span>${esc(w.t)}</span><span>${w.w.length} harf</span></li>`).join("");
+  requestAnimationFrame(fitClues);
+  $("la").innerHTML=li("A");$("ld").innerHTML=li("D");
+  paint();
+}
+function fitClues(){for(const sp of $("grid").querySelectorAll(".c.q span")){sp.style.fontSize="";let s=parseFloat(getComputedStyle(sp).fontSize);while((sp.scrollWidth>sp.clientWidth+1||sp.scrollHeight>sp.clientHeight+1)&&s>5.5){s-=.5;sp.style.fontSize=s+"px";}}}
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{fitClues();showSel();},150);});
+function showSel(){const el=$("grid").querySelector('.c.s');if(el&&document.activeElement===$("ki"))el.scrollIntoView({block:"nearest"});}
+function cells(w){const a=[];for(let k=0;k<w.w.length;k++)a.push(w.d==="A"?w.r*GW+w.c+k:(w.r+k)*GW+w.c);return a;}
+function curWord(){if(st.sel==null)return null;const m=cellWord[st.sel];if(!m)return null;const i=m[st.dir]!=null?m[st.dir]:m[st.dir==="A"?"D":"A"];return st.g.words[i];}
+function paint(){
+  const w=curWord(),ws=new Set(w?cells(w):[]);
+  for(const el of $("grid").querySelectorAll(".c.l")){const k=+el.dataset.k,r=Math.floor(k/GW),c=k%GW;
+    el.querySelector(".lt").textContent=st.ent[k]||"";
+    el.className="c l"+(k===st.sel?" s":ws.has(k)?" w":"")+(st.bad[k]?" bad":"")+(st.rev[k]?" rev":"")+(st.done&&st.ent[k]?" good":"");}
+  for(const sp of $("grid").querySelectorAll(".c.q span")){const k=+sp.parentNode.dataset.k;sp.classList.toggle("on",!!w&&w.cr*GW+w.cc===k&&w.slot===sp.dataset.s);}
+  for(const el of document.querySelectorAll(".list li")){const x=st.g.words[+el.dataset.i];el.classList.toggle("on",x===w);el.classList.toggle("ok",cells(x).every((k,i)=>st.ent[k]===x.w[i]));}
+  if(w){$("ctext").innerHTML=`${esc(w.t)}<small>${w.d==="A"?"Soldan sağa":"Yukarıdan aşağı"} · ${w.w.length} harf</small>`;}
+}
+function selectWord(w,focus=true){if(!w)return;st.dir=w.d;const cs=cells(w);st.sel=cs.find(k=>!st.ent[k])??cs[0];paint();if(focus)fk();}
+function fk(){const i=$("ki");i.value=" ";try{i.focus({preventScroll:true})}catch(e){}setTimeout(showSel,350);}
+function tapCell(k){const m=cellWord[k];if(!m)return;if(st.sel===k&&m.A!=null&&m.D!=null)st.dir=st.dir==="A"?"D":"A";else if(m[st.dir]==null)st.dir=m.A!=null?"A":"D";st.sel=k;paint();fk();}
+function step(n){const w=curWord();if(!w)return;const cs=cells(w),i=cs.indexOf(st.sel)+n;if(i>=0&&i<cs.length)st.sel=cs[i];}
+function nextWord(n){const ws=st.g.words,w=curWord();const order=[...ws.filter(x=>x.d==="A"),...ws.filter(x=>x.d==="D")];let i=order.indexOf(w)+n;i=(i+order.length)%order.length;selectWord(order[i]);}
+function typeL(ch){if(st.done||st.sel==null)return;const k=st.sel;if(st.rev[k])return step(1),paint();st.ent[k]=ch;delete st.bad[k];
+  const w=curWord(),cs=cells(w),i=cs.indexOf(k);let j=i+1;while(j<cs.length&&st.ent[cs[j]]&&st.rev[cs[j]])j++;
+  if(j<cs.length)st.sel=cs[j];else if(cs.every(x=>st.ent[x]))nextEmptyWord();
+  after();}
+function nextEmptyWord(){const ws=st.g.words;const order=[...ws.filter(x=>x.d==="A"),...ws.filter(x=>x.d==="D")];const cur=order.indexOf(curWord());
+  for(let n=1;n<=order.length;n++){const x=order[(cur+n)%order.length];if(cells(x).some(k=>!st.ent[k])){st.dir=x.d;st.sel=cells(x).find(k=>!st.ent[k]);return;}}}
+function back(){if(st.done||st.sel==null)return;const k=st.sel;if(st.ent[k]&&!st.rev[k]){delete st.ent[k];delete st.bad[k];}else{step(-1);if(!st.rev[st.sel]){delete st.ent[st.sel];delete st.bad[st.sel];}}after();}
+function sol(k){const r=Math.floor(k/GW),c=k%GW;return st.g.L[r][c];}
+function after(){paint();save();checkDone();}
+function checkDone(){if(st.done)return;for(const k in cellWord)if(st.ent[k]!==sol(+k))return;st.done=true;const nr=st.miss||0;st.stars=nr===0?3:nr<=3?2:1;clearInterval(timer);save();drawLevels();paint();showDone();}
+function showDone(){const m=Math.floor(st.sec/60),s=st.sec%60,nr=st.miss||0;
+  const sv=st.stars||(nr===0?3:nr<=3?2:1);
+  const msg=(st.mode==="ch"?`Bölüm ${st.ch} bitti! ${"★".repeat(sv)}${"☆".repeat(3-sv)} · `:"Tebrikler! ")+`${m} dk ${s} sn`+(nr?` · ${nr} yanlış harf`:" · hatasız!");
+  $("done").innerHTML=esc(msg)+(st.mode==="ch"&&st.ch<NCH?'<br><button id="nxt">Sonraki bölüm ›</button>':"");$("done").className="on";
+  const nb=$("nxt");if(nb)nb.onclick=()=>openCh(st.ch+1);}
+function startTimer(){tick();timer=setInterval(()=>{if(document.hidden)return;st.sec++;tick();if(st.sec%10===0)save();},1000);}
+function tick(){$("tm").textContent=Math.floor(st.sec/60)+":"+String(st.sec%60).padStart(2,"0");}
+function save(){if(!st.g||!st.key)return;store.set("cb:"+st.lv+":"+st.key,{e:st.ent,r:st.rev,t:st.sec,done:st.done,st:st.stars||0,m:st.miss||0});}
+function norm(ch){ch=ch.toLocaleUpperCase("en");const m={"İ":"I","I":"I","Ş":"S","Ğ":"G","Ü":"U","Ö":"O","Ç":"C"};ch=m[ch]||ch;if(ch==="ı".toUpperCase())ch="I";return /^[A-Z]$/.test(ch)?ch:null;}
+
+$("grid").addEventListener("click",e=>{const el=e.target.closest(".c");if(!el)return;
+  if(el.classList.contains("l"))return tapCell(+el.dataset.k);
+  if(el.classList.contains("q")){const k=+el.dataset.k,sp=e.target.closest("span[data-s]");const s=sp?sp.dataset.s:Object.keys(st.g.clue.get(k))[0];
+    selectWord(st.g.words.find(w=>w.cr*GW+w.cc===k&&w.slot===s));}});
+document.querySelector(".list").addEventListener("click",e=>{const li=e.target.closest("li");if(li){selectWord(st.g.words[+li.dataset.i]);$("grid").scrollIntoView({behavior:"smooth",block:"nearest"});}});
+const ki=$("ki");
+ki.addEventListener("input",()=>{const v=ki.value;if(v===""){back();}else{for(const ch of v.replace(/^ /,"")){const n=norm(ch);if(n)typeL(n);}}ki.value=" ";});
+ki.addEventListener("keydown",e=>{
+  if(e.key==="Backspace"&&ki.value===" "){e.preventDefault();back();return;}
+  const mv={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];
+  if(mv){e.preventDefault();let r=Math.floor(st.sel/GW),c=st.sel%GW;for(;;){r+=mv[0];c+=mv[1];if(r<0||c<0||r>=GH||c>=GW)break;const k=r*GW+c;if(cellWord[k]){st.sel=k;const want=mv[0]?"D":"A";if(cellWord[k][want]!=null)st.dir=want;else st.dir=cellWord[k].A!=null?"A":"D";break;}}paint();}
+  else if(e.key==="Tab"||e.key==="Enter"){e.preventDefault();nextWord(e.shiftKey?-1:1);}
+  else if(e.key===" "){e.preventDefault();const m=cellWord[st.sel];if(m&&m.A!=null&&m.D!=null){st.dir=st.dir==="A"?"D":"A";paint();}}
+});
+document.addEventListener("keydown",e=>{if(document.activeElement===ki||e.target.closest("button,input"))return;if(/^[a-zA-Z]$/.test(e.key)&&st.sel!=null){fk();typeL(e.key.toUpperCase());}});
+$("cp").onclick=()=>nextWord(-1);$("cn").onclick=()=>nextWord(1);
+$("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
+$("lv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.l===st.lv)return;save();st.lv=b.dataset.l;store.set("cb:lv",st.lv);st.mode==="ch"?showMap():load();});
+$("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.mode=b.dataset.m;store.set("cb:mode",st.mode);st.mode==="ch"?showMap():load();});
+$("mgrid").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)openCh(+b.dataset.n);});
+$("back").onclick=showMap;
+$("bchk").onclick=()=>{let wrong=0;for(const k in st.ent)if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;wrong++;}save();paint();
+  $("ctext").innerHTML=wrong?`${wrong} yanlış harf işaretlendi<small>Kırmızı harfleri düzelt</small>`:`Şimdiye kadar hepsi doğru!<small>Devam et</small>`;fk();};
+window.addEventListener("pagehide",save);
+st.mode==="ch"?showMap():load();
+}
+</script>
+</body>
+</html>
