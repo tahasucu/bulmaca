@@ -2,7 +2,14 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bulmaca">
+<meta name="theme-color" content="#e4002b">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
 <title>Günlük İngilizce Bulmaca</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -15,7 +22,9 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#111,#cfcfcf);--cl:light-dark(#eef1f6,#22262e);--clt:light-dark(#1d2a4d,#c9d4f2);--blk:light-dark(#1b1b1b,#3a3a3a);--red:light-dark(#e4002b,#ff4d63);--sel:light-dark(#ffe9a8,#5b4a12);--word:light-dark(#fff6d6,#2c2714);--ok:light-dark(#0a8f4e,#3ed68a);--cell:light-dark(#fff,#161616)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#inst{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--cl);color:var(--clt);font-size:14px;line-height:1.35;align-items:center;gap:10px}
+#inst.on{display:flex}#inst b{font-weight:700}#inst button{margin-left:auto;border:0;background:none;font-size:22px;width:36px;height:36px;color:inherit;flex:none}
 h1,.num,.lt{font-family:Archivo,Inter,sans-serif;font-stretch:112%}
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -55,6 +64,7 @@ body.mch:not(.inmap){--chrome:190px}
     <div class="dt" id="dtw"><button id="prev" aria-label="Önceki gün">‹</button><span id="dlab"></span><button id="next" aria-label="Sonraki gün">›</button></div>
   </div>
   <div class="lv" id="lv" role="group" aria-label="Seviye"></div>
+  <div id="inst"><span>Tam ekran oynamak için: <b>Paylaş</b> düğmesine dokun → <b>Ana Ekrana Ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.</span><button id="instx" aria-label="Kapat">×</button></div>
 </header>
 
 <style>
@@ -391,6 +401,7 @@ $("back").onclick=showMap;
 $("bchk").onclick=()=>{let wrong=0;for(const k in st.ent)if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;wrong++;}save();paint();
   $("ctext").innerHTML=wrong?`${wrong} yanlış harf işaretlendi<small>Kırmızı harfleri düzelt</small>`:`Şimdiye kadar hepsi doğru!<small>Devam et</small>`;fk();};
 window.addEventListener("pagehide",save);
+try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
 }
 </script>
