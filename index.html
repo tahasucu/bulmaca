@@ -28,13 +28,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 h1,.num,.lt{font-family:Archivo,Inter,sans-serif;font-stretch:112%}
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root[data-skin]{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--mut:#6b6b6b;--cell:#fff;--ok:#18995a}
+:root[data-skin=pink]{--line:#3a2530;--cl:#fbe0ec;--clt:#5c0f33;--blk:#e9a3c2;--red:#d6156c;--sel:#ffc9df;--word:#fff0f6}
+:root[data-skin=blue]{--line:#23384d;--cl:#dcEEFA;--clt:#0b3556;--blk:#9fcbec;--red:#1d8ad3;--sel:#bfe2fb;--word:#eef7fd}
+:root[data-skin=yellow]{--line:#222;--cl:#fff1ad;--clt:#4a3300;--blk:#f2c230;--red:#e5501a;--sel:#ffe07a;--word:#fffae0}
+:root[data-skin=lilac]{--line:#111;--cl:#e3d9f6;--clt:#2a1d5e;--blk:#a993e0;--red:#3a2aa0;--sel:#d4c6fb;--word:#f4f0fd}
+.skinb{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0;flex:none;cursor:pointer;background:conic-gradient(#d6156c 0 25%,#1d8ad3 0 50%,#e5501a 0 75%,#3a2aa0 0);box-shadow:inset 0 0 0 3px var(--bg)}
+.skinb:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </style>
 </head>
 <body>
 <style>
 .top{max-width:720px;margin:0 auto;padding:20px 16px 8px}
 .ttl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;row-gap:6px;gap:12px;flex-wrap:wrap;border-top:6px solid var(--ink);padding-top:10px}
-.ttl>*{display:none!important}.ttl{padding-top:0}
+.ttl>*:not(.skinb){display:none!important}.ttl{padding-top:0;border-top:0!important;justify-content:flex-end!important}
 h1{font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0;font-weight:850;text-wrap:balance}
 .dt{display:flex;align-items:center;gap:4px}
 .dt button{width:44px;height:44px;border:0;background:none;font-size:22px;border-radius:8px}
@@ -61,6 +68,7 @@ body.mch:not(.inmap){--chrome:190px}
 </style>
 <header class="top">
   <div class="ttl">
+    <button class="skinb" aria-label="Temayı değiştir"></button>
     <div class="mode" id="mode" role="group" aria-label="Oyun türü"><button data-m="ch">Bölümler</button><button data-m="day">Günün bulmacası</button></div>
     <div class="dt" id="dtw"><button id="prev" aria-label="Önceki gün">‹</button><span id="dlab"></span><button id="next" aria-label="Sonraki gün">›</button></div>
   </div>
@@ -114,7 +122,7 @@ body:not(.mch) .bk{display:none}
 </style>
 <section id="map"><div class="mh"><h2 id="mt"></h2><span id="ms"></span></div><div id="mgrid"></div></section>
 <main class="play">
-  <div class="meta"><span><button class="bk" id="back">‹ Bölümler</button> <span class="num" id="mlv">A1</span> · <span id="mcount"></span></span><span hidden style="display:none">Süre <span class="num" id="tm">0:00</span></span></div>
+  <div class="meta"><span><button class="bk" id="back">‹ Bölümler</button> <span class="num" id="mlv">A1</span> · <span id="mcount"></span></span><button class="skinb" aria-label="Temayı değiştir"></button><span hidden style="display:none">Süre <span class="num" id="tm">0:00</span></span></div>
   <div class="wrap">
     <div id="grid" aria-label="Bulmaca ızgarası"></div>
     <div id="busy">Bulmaca hazırlanıyor…</div>
@@ -402,6 +410,7 @@ $("back").onclick=showMap;
 $("bchk").onclick=()=>{let wrong=0;for(const k in st.ent)if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;wrong++;}save();paint();
   $("ctext").innerHTML=wrong?`${wrong} yanlış harf işaretlendi<small>Kırmızı harfleri düzelt</small>`:`Şimdiye kadar hepsi doğru!<small>Devam et</small>`;fk();};
 window.addEventListener("pagehide",save);
+{const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
 }
