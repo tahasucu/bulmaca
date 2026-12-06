@@ -55,6 +55,7 @@ h1{font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0;font-weight:850;text
 body.mch #dtw{display:none}
 body.mch:not(.inmap) .top{display:none}
 body.mch:not(.inmap) .play{padding-top:4px}
+body.kb .meta{display:none}body.kb .cl button{display:none}body.kb #ctext small{display:none}body.kb #ctext{font-size:15px}body.kb .act{margin-top:6px}body.kb .act button{min-height:40px}body.kb .bar{margin-top:6px}body.kb .bar>div{padding-top:6px;padding-bottom:6px}body.kb .play{padding-top:4px!important}
 body.mch:not(.inmap){--chrome:190px}
 @media(max-width:600px){.play{padding:4px 8px 0}.meta{margin:0 0 4px;font-size:13px}.bar>div{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}.cl button{width:40px;height:40px}#ctext{font-size:16px}.act{margin-top:6px}#grid{border-width:2px}}
 #dlab{font-weight:600;min-width:9.5em;text-align:center;font-size:15px}
@@ -344,13 +345,13 @@ function render(){
     else h+=`<div class="c l" data-k="${k}"><span class="lt"></span>${(marks[k]||[]).map(t=>SV[t]).join("")}</div>`;}
   $("grid").innerHTML=h;
   const li=d=>g.words.map((w,i)=>[w,i]).filter(([w])=>w.d===d).map(([w,i])=>`<li data-i="${i}"><span>${esc(w.t)}</span><span>${w.w.length} harf</span></li>`).join("");
-  requestAnimationFrame(fitClues);
+  requestAnimationFrame(fitClues);if(window.fitPlay)requestAnimationFrame(window.fitPlay);
   $("la").innerHTML=li("A");$("ld").innerHTML=li("D");
   paint();
 }
 function fitClues(){for(const sp of $("grid").querySelectorAll(".c.q span")){sp.style.fontSize="";let s=parseFloat(getComputedStyle(sp).fontSize);while((sp.scrollWidth>sp.clientWidth+1||sp.scrollHeight>sp.clientHeight+1)&&s>5.5){s-=.5;sp.style.fontSize=s+"px";}}}
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{fitClues();showSel();},150);});
-function showSel(){const el=$("grid").querySelector('.c.s');if(el&&document.activeElement===$("ki"))el.scrollIntoView({block:"nearest"});}
+function showSel(){if(document.body.classList.contains("kb"))return;const el=$("grid").querySelector('.c.s');if(el&&document.activeElement===$("ki"))el.scrollIntoView({block:"nearest"});}
 function cells(w){const a=[];for(let k=0;k<w.w.length;k++)a.push(w.d==="A"?w.r*GW+w.c+k:(w.r+k)*GW+w.c);return a;}
 function curWord(){if(st.sel==null)return null;const m=cellWord[st.sel];if(!m)return null;const i=m[st.dir]!=null?m[st.dir]:m[st.dir==="A"?"D":"A"];return st.g.words[i];}
 function paint(){
@@ -410,7 +411,16 @@ $("mgrid").addEventListener("click",e=>{const b=e.target.closest("button");if(b&
 $("back").onclick=showMap;
 $("bchk").onclick=()=>{let wrong=0;for(const k in st.ent){if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;delete st.gd[k];wrong++;}else{st.gd[k]=1;delete st.bad[k];}}save();paint();fk();};
 window.addEventListener("pagehide",save);
-{const APPV="14";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v);}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const vv=window.visualViewport;let raf=0;
+const fitPlay=()=>{const g=$("grid");if(document.body.classList.contains("inmap")){g.style.width="";g.style.minWidth="";document.body.classList.remove("kb");return;}
+const vh=vv?vv.height:innerHeight,full=Math.max(document.documentElement.clientHeight,innerHeight);const kb=vh<full*0.78;document.body.classList.toggle("kb",kb);
+const top=parseFloat(getComputedStyle(document.body).paddingTop)||0;const mt=document.querySelector(".meta");const meta=kb?0:mt.offsetHeight+8;const bar=document.querySelector(".bar").offsetHeight;
+const pw=document.querySelector(".play").clientWidth-16;const avail=vh-top-meta-bar-(kb?10:16);const w=Math.max(150,Math.min(pw,avail*9/11));
+g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.scrollTo(0,0);};
+window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
+if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
+window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
+{const APPV="15";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v);}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
