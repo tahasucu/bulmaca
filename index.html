@@ -91,7 +91,7 @@ body.mch:not(.inmap){--chrome:190px}
 .c.q span.on{background:var(--sel);color:var(--ink)}
 .lt{font-size:clamp(17px,4.2vw,28px);font-weight:800;line-height:1}
 .c.w{background:var(--word)}.c.s{background:var(--sel)}
-.c.bad .lt{color:#d11a2a;text-decoration:line-through 2px}.c.bad{background:#ffe1e1!important}.c.good{background:#e2f7ea}#ctext.ok{color:var(--ok)}#ctext.no{color:#d11a2a}
+.c.bad .lt{color:#d11a2a}.c.bad{background:#ffc4c4!important;box-shadow:inset 0 0 0 2px #d11a2a}.c.good{background:#e2f7ea}#ctext.ok{color:var(--ok)}#ctext.no{color:#d11a2a}
 .c.rev .lt{color:var(--mut)}
 .c.good .lt{color:var(--ok)}
 .ar{position:absolute;width:30%;height:30%;color:var(--red);pointer-events:none}
@@ -406,11 +406,7 @@ $("lv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b
 $("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.mode=b.dataset.m;store.set("cb:mode",st.mode);st.mode==="ch"?showMap():load();});
 $("mgrid").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)openCh(+b.dataset.n);});
 $("back").onclick=showMap;
-$("bchk").onclick=()=>{let wrong=0;for(const k in st.ent){if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;delete st.gd[k];wrong++;}else{st.gd[k]=1;delete st.bad[k];}}save();paint();
-  const w=curWord(),c=$("ctext");if(w){const cs=cells(w),full=cs.every(k=>st.ent[k]),ok=cs.every((k,i)=>st.ent[k]===w.w[i]);
-  if(!full){c.className="";c.innerHTML=`Kelime henüz bitmedi<small>${esc(w.t)} · ${w.w.length} harf</small>`;}
-  else if(ok){c.className="ok";c.innerHTML=`✓ Doğru!<small>${esc(w.t)} = ${w.w}</small>`;}
-  else{c.className="no";c.innerHTML=`✗ Yanlış<small>Kırmızı harfleri düzelt</small>`;}}fk();};
+$("bchk").onclick=()=>{let wrong=0;for(const k in st.ent){if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;delete st.gd[k];wrong++;}else{st.gd[k]=1;delete st.bad[k];}}save();paint();fk();};
 window.addEventListener("pagehide",save);
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
