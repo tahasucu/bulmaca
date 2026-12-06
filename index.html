@@ -100,8 +100,8 @@ body.mch:not(.inmap){--chrome:190px}
 #mgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 #mgrid button{aspect-ratio:1;border:2px solid var(--line);border-radius:14px;background:var(--bg);display:grid;place-content:center;gap:2px;padding:0}
 #mgrid b{font:850 clamp(20px,5.5vw,30px)/1 Archivo,Inter,sans-serif;font-stretch:112%}
-#mgrid i{font-style:normal;font-size:13px;letter-spacing:1px;color:var(--red);line-height:1}
-#mgrid .dn{background:var(--cl);border-color:var(--cl)}
+#mgrid i{font-style:normal;font-size:clamp(16px,4vw,22px);font-weight:800;color:var(--ok);line-height:1}
+#mgrid .dn{background:var(--ok);border-color:var(--ok);color:#fff}#mgrid .dn i{color:#fff}
 #mgrid .cur{border-color:var(--red);border-width:3px;animation:pulse 1.6s ease-in-out infinite}
 #mgrid button:disabled{opacity:.3;cursor:default;border-style:dashed}
 #mgrid button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -155,7 +155,7 @@ body:not(.mch) .bk{display:none}
 @media(max-width:600px){.list{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="list" hidden style="display:none"><div><h2>Soldan sağa →</h2><ol id="la"></ol></div><div><h2>Yukarıdan aşağı ↓</h2><ol id="ld"></ol></div></section>
-<p class="help">İpuçları Türkçe, cevaplar İngilizce. Kırmızı ok kelimenin başladığı kareyi ve yönünü gösterir. Aynı kareye tekrar dokunursan yön değişir. Bir kutuya dokun ve klavyeden yaz. Bitirince "Kontrol et"e bas: yanlış harfler kırmızı olur. Hatasız bitirirsen 3 yıldız, en çok 3 yanlışla 2 yıldız alırsın. Bölümler sırayla açılır. İlerlemen bu cihazın tarayıcısında saklanır.</p>
+<p class="help">İpuçları Türkçe, cevaplar İngilizce. Kırmızı ok kelimenin başladığı kareyi ve yönünü gösterir. Aynı kareye tekrar dokunursan yön değişir. Bir kutuya dokun ve klavyeden yaz. Bitirince "Kontrol et"e bas: yanlış harfler kırmızı olur. Bölümler sırayla açılır. İlerlemen bu cihazın tarayıcısında saklanır.</p>
 
 <script>
 const RAW={
@@ -295,8 +295,8 @@ function showMap(){
   save();clearInterval(timer);st.g=null;st.key=null;drawLevels();document.body.classList.add("inmap");
   const dn=doneCount(st.lv);let tot=0;let h="";
   for(let i=1;i<=NCH;i++){const s=rec(st.lv,"ch"+i),sv=stars(s);tot+=sv;const open=i<=dn+1;
-    h+=`<button data-n="${i}" class="${sv?"dn":i===dn+1?"cur":""}" ${open?"":"disabled"} aria-label="Bölüm ${i}${sv?", "+sv+" yıldız":open?"":", kilitli"}"><b>${i}</b><i>${sv?"★".repeat(sv)+"☆".repeat(3-sv):""}</i></button>`;}
-  $("mgrid").innerHTML=h;$("mt").textContent=st.lv+" · "+NAMES[st.lv];$("ms").textContent=dn+"/"+NCH+" bölüm · "+tot+" ★";
+    h+=`<button data-n="${i}" class="${sv?"dn":i===dn+1?"cur":""}" ${open?"":"disabled"} aria-label="Bölüm ${i}${sv?", tamamlandı":open?"":", kilitli"}"><b>${i}</b><i>${sv?"✓":""}</i></button>`;}
+  $("mgrid").innerHTML=h;$("mt").textContent=st.lv+" · "+NAMES[st.lv];$("ms").textContent=dn+"/"+NCH+" bölüm tamamlandı";
 }
 function openCh(n){st.mode="ch";st.ch=n;document.body.classList.remove("inmap");load();window.scrollTo(0,0);}
 function load(){
@@ -370,7 +370,7 @@ function after(){paint();save();checkDone();}
 function checkDone(){if(st.done)return;for(const k in cellWord)if(st.ent[k]!==sol(+k))return;st.done=true;const nr=st.miss||0;st.stars=nr===0?3:nr<=3?2:1;clearInterval(timer);save();drawLevels();paint();showDone();}
 function showDone(){const m=Math.floor(st.sec/60),s=st.sec%60,nr=st.miss||0;
   const sv=st.stars||(nr===0?3:nr<=3?2:1);
-  const msg=(st.mode==="ch"?`Bölüm ${st.ch} bitti! ${"★".repeat(sv)}${"☆".repeat(3-sv)} · `:"Tebrikler! ")+(nr?`${nr} yanlış harf`:"hatasız!");
+  const msg=(st.mode==="ch"?`✓ Bölüm ${st.ch} bitti! · `:"Tebrikler! ")+(nr?`${nr} yanlış harf`:"hatasız!");
   $("done").innerHTML=esc(msg)+(st.mode==="ch"&&st.ch<NCH?'<br><button id="nxt">Sonraki bölüm ›</button>':"");$("done").className="on";
   const nb=$("nxt");if(nb)nb.onclick=()=>openCh(st.ch+1);}
 function startTimer(){tick();timer=setInterval(()=>{if(document.hidden)return;st.sec++;tick();if(st.sec%10===0)save();},1000);}
