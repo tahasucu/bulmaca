@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#e4002b">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Günlük İngilizce Bulmaca</title>
+<title>İngilizce Bulmaca</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +34,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <style>
 .top{max-width:720px;margin:0 auto;padding:20px 16px 8px}
 .ttl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;row-gap:6px;gap:12px;flex-wrap:wrap;border-top:6px solid var(--ink);padding-top:10px}
+.ttl>*{display:none!important}.ttl{padding-top:0}
 h1{font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0;font-weight:850;text-wrap:balance}
 .dt{display:flex;align-items:center;gap:4px}
 .dt button{width:44px;height:44px;border:0;background:none;font-size:22px;border-radius:8px}
@@ -154,7 +155,7 @@ body:not(.mch) .bk{display:none}
 @media(max-width:600px){.list{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="list" hidden style="display:none"><div><h2>Soldan sağa →</h2><ol id="la"></ol></div><div><h2>Yukarıdan aşağı ↓</h2><ol id="ld"></ol></div></section>
-<p class="help">İpuçları Türkçe, cevaplar İngilizce. Kırmızı ok kelimenin başladığı kareyi ve yönünü gösterir. Aynı kareye tekrar dokunursan yön değişir. Bir kutuya dokun ve klavyeden yaz. Bitirince "Kontrol et"e bas: yanlış harfler kırmızı olur. Hatasız bitirirsen 3 yıldız, en çok 3 yanlışla 2 yıldız alırsın. Bölümler sırayla açılır. "Günün bulmacası" her gün her seviyede yenilenir. İlerlemen bu cihazın tarayıcısında saklanır.</p>
+<p class="help">İpuçları Türkçe, cevaplar İngilizce. Kırmızı ok kelimenin başladığı kareyi ve yönünü gösterir. Aynı kareye tekrar dokunursan yön değişir. Bir kutuya dokun ve klavyeden yaz. Bitirince "Kontrol et"e bas: yanlış harfler kırmızı olur. Hatasız bitirirsen 3 yıldız, en çok 3 yanlışla 2 yıldız alırsın. Bölümler sırayla açılır. İlerlemen bu cihazın tarayıcısında saklanır.</p>
 
 <script>
 const RAW={
@@ -275,7 +276,7 @@ const today=ld(new Date());
 const NCH=50;
 const st={mode:"ch",ch:1,key:null,lv:"A1",date:today,g:null,ent:{},rev:{},bad:{},sel:null,dir:"A",sec:0,done:false};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-try{const p=store.get("cb:lv");if(p&&LEVELS.includes(p))st.lv=p;const m=store.get("cb:mode");if(m==="day")st.mode="day";}catch(e){}
+try{const p=store.get("cb:lv");if(p&&LEVELS.includes(p))st.lv=p;}catch(e){}
 const pkey=()=>st.mode==="ch"?"ch"+st.ch:st.date;
 const rec=(l,k)=>store.get("cb:"+l+":"+k);
 const doneCount=l=>{let n=0;for(let i=1;i<=NCH;i++){if(rec(l,"ch"+i)?.done)n++;else break;}return n;};
