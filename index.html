@@ -114,7 +114,7 @@ body:not(.mch) .bk{display:none}
 </style>
 <section id="map"><div class="mh"><h2 id="mt"></h2><span id="ms"></span></div><div id="mgrid"></div></section>
 <main class="play">
-  <div class="meta"><span><button class="bk" id="back">‹ Bölümler</button> <span class="num" id="mlv">A1</span> · <span id="mcount"></span></span><span>Süre <span class="num" id="tm">0:00</span></span></div>
+  <div class="meta"><span><button class="bk" id="back">‹ Bölümler</button> <span class="num" id="mlv">A1</span> · <span id="mcount"></span></span><span hidden style="display:none">Süre <span class="num" id="tm">0:00</span></span></div>
   <div class="wrap">
     <div id="grid" aria-label="Bulmaca ızgarası"></div>
     <div id="busy">Bulmaca hazırlanıyor…</div>
@@ -370,7 +370,7 @@ function after(){paint();save();checkDone();}
 function checkDone(){if(st.done)return;for(const k in cellWord)if(st.ent[k]!==sol(+k))return;st.done=true;const nr=st.miss||0;st.stars=nr===0?3:nr<=3?2:1;clearInterval(timer);save();drawLevels();paint();showDone();}
 function showDone(){const m=Math.floor(st.sec/60),s=st.sec%60,nr=st.miss||0;
   const sv=st.stars||(nr===0?3:nr<=3?2:1);
-  const msg=(st.mode==="ch"?`Bölüm ${st.ch} bitti! ${"★".repeat(sv)}${"☆".repeat(3-sv)} · `:"Tebrikler! ")+`${m} dk ${s} sn`+(nr?` · ${nr} yanlış harf`:" · hatasız!");
+  const msg=(st.mode==="ch"?`Bölüm ${st.ch} bitti! ${"★".repeat(sv)}${"☆".repeat(3-sv)} · `:"Tebrikler! ")+(nr?`${nr} yanlış harf`:"hatasız!");
   $("done").innerHTML=esc(msg)+(st.mode==="ch"&&st.ch<NCH?'<br><button id="nxt">Sonraki bölüm ›</button>':"");$("done").className="on";
   const nb=$("nxt");if(nb)nb.onclick=()=>openCh(st.ch+1);}
 function startTimer(){tick();timer=setInterval(()=>{if(document.hidden)return;st.sec++;tick();if(st.sec%10===0)save();},1000);}
