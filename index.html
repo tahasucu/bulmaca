@@ -96,7 +96,7 @@ body.mch:not(.inmap){--chrome:190px}
 .c.good .lt{color:var(--ok)}
 .ar{position:absolute;width:30%;height:30%;color:var(--red);pointer-events:none}
 .ar.r{left:-1px;top:35%}.ar.d{top:-1px;left:35%}.ar.br{left:0;top:0}.ar.bd{left:0;top:38%}
-#ki{position:absolute;opacity:0;left:0;top:0;width:1px;height:1px;font-size:16px;border:0;padding:0}
+#ki{position:absolute;opacity:0;left:50%;top:4px;width:1px;height:1px;font-size:16px;border:0;padding:0;pointer-events:none;caret-color:transparent}
 #busy{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent);font-weight:600}
 #busy[hidden]{display:none}
 </style>
@@ -126,7 +126,6 @@ body:not(.mch) .bk{display:none}
   <div class="wrap">
     <div id="grid" aria-label="Bulmaca ızgarası"></div>
     <div id="busy">Bulmaca hazırlanıyor…</div>
-    <input id="ki" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Harf gir">
   </div>
 </main>
 
@@ -144,7 +143,7 @@ body:not(.mch) .bk{display:none}
 #done.on{display:block;animation:pop .4s ease-out}
 @keyframes pop{from{transform:scale(.92);opacity:0}}
 </style>
-<div class="bar"><div>
+<div class="bar"><input id="ki" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Harf gir"><div>
   <div class="cl"><button id="cp" aria-label="Önceki kelime">‹</button><div id="ctext" aria-live="polite">Bir kareye dokun</div><button id="cn" aria-label="Sonraki kelime">›</button></div>
   <div class="act"><button id="bchk" class="p">Kontrol et</button></div>
   <div id="done" role="status"></div>
@@ -368,7 +367,7 @@ function step(n){const w=curWord();if(!w)return;const cs=cells(w),i=cs.indexOf(s
 function nextWord(n){const ws=st.g.words,w=curWord();const order=[...ws.filter(x=>x.d==="A"),...ws.filter(x=>x.d==="D")];let i=order.indexOf(w)+n;i=(i+order.length)%order.length;selectWord(order[i]);}
 function typeL(ch){if(st.done||st.sel==null)return;const k=st.sel;if(st.rev[k])return step(1),paint();st.ent[k]=ch;delete st.bad[k];
   const w=curWord(),cs=cells(w),i=cs.indexOf(k);let j=i+1;while(j<cs.length&&st.ent[cs[j]]&&st.rev[cs[j]])j++;
-  if(j<cs.length)st.sel=cs[j];else if(cs.every(x=>st.ent[x]))nextEmptyWord();
+  if(j<cs.length)st.sel=cs[j];
   after();}
 function nextEmptyWord(){const ws=st.g.words;const order=[...ws.filter(x=>x.d==="A"),...ws.filter(x=>x.d==="D")];const cur=order.indexOf(curWord());
   for(let n=1;n<=order.length;n++){const x=order[(cur+n)%order.length];if(cells(x).some(k=>!st.ent[k])){st.dir=x.d;st.sel=cells(x).find(k=>!st.ent[k]);return;}}}
@@ -386,7 +385,7 @@ function tick(){$("tm").textContent=Math.floor(st.sec/60)+":"+String(st.sec%60).
 function save(){if(!st.g||!st.key)return;store.set("cb:"+st.lv+":"+st.key,{e:st.ent,r:st.rev,t:st.sec,done:st.done,st:st.stars||0,m:st.miss||0});}
 function norm(ch){ch=ch.toLocaleUpperCase("en");const m={"İ":"I","I":"I","Ş":"S","Ğ":"G","Ü":"U","Ö":"O","Ç":"C"};ch=m[ch]||ch;if(ch==="ı".toUpperCase())ch="I";return /^[A-Z]$/.test(ch)?ch:null;}
 
-$("grid").addEventListener("click",e=>{const el=e.target.closest(".c");if(!el)return;
+let dEl=null;$("grid").addEventListener("pointerdown",e=>{dEl=e.target.closest(".c");});$("grid").addEventListener("click",e=>{const el=dEl||e.target.closest(".c");dEl=null;if(!el)return;
   if(el.classList.contains("l"))return tapCell(+el.dataset.k);
   if(el.classList.contains("q")){const k=+el.dataset.k,sp=e.target.closest("span[data-s]");const s=sp?sp.dataset.s:Object.keys(st.g.clue.get(k))[0];
     selectWord(st.g.words.find(w=>w.cr*GW+w.cc===k&&w.slot===s));}});
