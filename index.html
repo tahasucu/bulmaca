@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :root[data-skin=lilac]{--line:#111;--cl:#e3d9f6;--clt:#2a1d5e;--blk:#a993e0;--red:#3a2aa0;--sel:#d4c6fb;--word:#f4f0fd}
 .skinb{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0;flex:none;cursor:pointer;background:conic-gradient(#d6156c 0 25%,#1d8ad3 0 50%,#e5501a 0 75%,#3a2aa0 0);box-shadow:inset 0 0 0 3px var(--bg)}
 .skinb:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-html,body,button,a,.c,#mgrid,#grid{touch-action:manipulation}
+html,body,button,a,.c,#mgrid,#grid{touch-action:manipulation}html,body{overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -313,7 +313,7 @@ function showMap(){
     h+=`<button data-n="${i}" class="${sv?"dn":""}" ${open?"":"disabled"} aria-label="Bölüm ${i}${sv?", tamamlandı":open?"":", kilitli"}"><b>${i}</b><i>${sv?"✓":""}</i></button>`;}
   $("mgrid").innerHTML=h;$("mt").textContent=st.lv+" · "+NAMES[st.lv];$("ms").textContent=dn+"/"+NCH+" bölüm tamamlandı";
 }
-function openCh(n){st.mode="ch";st.ch=n;document.body.classList.remove("inmap");load();window.scrollTo(0,0);}
+function openCh(n){try{if(!(history.state&&history.state.ch))history.pushState({ch:n},"");}catch(e){}st.mode="ch";st.ch=n;document.body.classList.remove("inmap");load();window.scrollTo(0,0);}
 function load(){
   save();clearInterval(timer);st.g=null;st.key=null;dlabel();drawLevels();document.body.classList.remove("inmap");
   $("mlv").textContent=st.mode==="ch"?st.lv+" · Bölüm "+st.ch:st.lv+" · Günün bulmacası";
@@ -413,9 +413,18 @@ $("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
 $("lv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.l===st.lv)return;save();st.lv=b.dataset.l;store.set("cb:lv",st.lv);st.mode==="ch"?showMap():load();});
 $("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.mode=b.dataset.m;store.set("cb:mode",st.mode);st.mode==="ch"?showMap():load();});
 $("mgrid").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)openCh(+b.dataset.n);});
-$("back").onclick=showMap;
+$("back").onclick=()=>window.goBack();
 $("bchk").onclick=()=>{let wrong=0;for(const k in st.ent){if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;delete st.gd[k];wrong++;}else{st.gd[k]=1;delete st.bad[k];}}save();paint();fk();};
 window.addEventListener("pagehide",save);
+{let sx=0,sy=0,dx=0,on=false,t0=0;const els=()=>[document.querySelector(".play"),document.querySelector(".bar")];
+const set=(x,an)=>{for(const e of els()){e.style.transition=an?"transform .22s ease-out":"none";e.style.transform=x?"translateX("+x+"px)":"";}};
+const goBack=()=>{if(history.state&&history.state.ch)history.back();else showMap();};window.goBack=goBack;
+document.addEventListener("touchstart",e=>{if(document.body.classList.contains("inmap")||e.touches.length!==1)return;const t=e.touches[0];if(t.clientX>30)return;on=true;sx=t.clientX;sy=t.clientY;dx=0;t0=Date.now();},{passive:true});
+document.addEventListener("touchmove",e=>{if(!on)return;const t=e.touches[0];dx=t.clientX-sx;const dy=Math.abs(t.clientY-sy);if(dx<8){if(dy>20){on=false;set(0,true);}return;}if(dy>dx*1.5&&dx<30){on=false;set(0,true);return;}e.preventDefault();set(dx,false);},{passive:false});
+document.addEventListener("touchend",()=>{if(!on)return;on=false;const v=dx/Math.max(1,Date.now()-t0);if(dx>innerWidth*0.3||(dx>50&&v>0.5)){set(innerWidth,true);setTimeout(()=>{goBack();set(0,false);},210);}else if(dx>0)set(0,true);});
+document.addEventListener("touchcancel",()=>{if(on){on=false;set(0,true);}});
+window.addEventListener("popstate",()=>{if(!document.body.classList.contains("inmap"))showMap();});
+try{if(history.state&&history.state.ch)history.replaceState(null,"");}catch(e){}}
 {const vv=window.visualViewport;let raf=0;
 const fitPlay=()=>{const g=$("grid");if(document.body.classList.contains("inmap")){g.style.width="";g.style.minWidth="";document.body.classList.remove("kb");return;}
 const vh=vv?vv.height:innerHeight,full=Math.max(document.documentElement.clientHeight,innerHeight);const kb=vh<full*0.78;document.body.classList.toggle("kb",kb);
@@ -425,7 +434,7 @@ g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.sc
 window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
 if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
 window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
-{const APPV="16";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v);}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="17";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v);}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
