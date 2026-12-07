@@ -150,10 +150,20 @@ body:not(.mch) .bk{display:none}
 .tc svg{width:40px;height:46px}.tc b{font-size:13px}.tc small{font-size:11.5px;color:#4d6340;line-height:1.2}
 .tc.lk svg{filter:grayscale(1) brightness(1.15);opacity:.45}.tc.lk{border-style:dashed}
 .tc.sp{border-color:#e2b93b;background:#fffaf0}
+#gtray{margin:12px 0 0;background:#fff;border:2px dashed #8cbf6a;border-radius:16px;padding:8px 10px 10px;text-align:center}
+#gtray p{margin:0 0 6px;font-size:13px;color:#4d6340;font-weight:600}
+#gtray div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ti{width:52px;height:58px;border-radius:12px;border:1.5px solid #d6e8c6;background:#f6fbf1;padding:2px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.ti svg{width:100%;height:100%;pointer-events:none}.ti.sel{border-color:#2f8a3e;box-shadow:0 0 0 2px #2f8a3e inset;background:#e6f4da}
+#ghost{position:fixed;z-index:60;width:64px;height:74px;pointer-events:none;transform:translate(-50%,-100%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+#ghost svg{width:100%;height:100%}
+.pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.gb{position:relative}.gb.has::after{content:"";position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#e8483b;border:2px solid #fff}
 </style>
 <section id="garden" hidden><div class="gw"><div class="gh"><label class="gn"><input id="gname" maxlength="24" aria-label="Bahçenin adı" placeholder="Bahçem" autocomplete="off" autocorrect="off" spellcheck="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="#4d6340" stroke-width="2" stroke-linejoin="round"/></svg></label><button id="gx" aria-label="Kapat">×</button></div>
 <div class="gnow"><div id="gcur"></div><div class="ginfo"><b id="gtxt"></b><div class="gbar"><i id="gfill"></i></div><small id="gsub"></small></div></div>
-<div id="gplot"></div><p id="gcount"></p><p id="gseason" class="gse"></p><h3 class="gch">Ağaç koleksiyonu</h3><div id="gcol"></div></div></section>
+<div id="gtray" hidden></div><div id="gplot"></div><p id="gcount"></p><p id="gseason" class="gse"></p><h3 class="gch">Ağaç koleksiyonu</h3><div id="gcol"></div></div></section>
 <section id="map"><div class="mh"><h2 id="mt"></h2><span id="ms"></span></div><div id="mgrid"></div></section>
 <main class="play">
   <div class="meta"><span><button class="bk" id="back">‹ Bölümler</button> <span class="num" id="mlv">A1</span> · <span id="mcount"></span></span><button class="skinb" aria-label="Temayı değiştir"></button><span hidden style="display:none">Süre <span class="num" id="tm">0:00</span></span></div>
@@ -415,7 +425,7 @@ function back(){if(st.done||st.sel==null)return;const k=st.sel;if(st.ent[k]&&!st
 function sol(k){const r=Math.floor(k/GW),c=k%GW;return st.g.L[r][c];}
 function streakNow(){const s=store.get("cb:streak")||{},t=ld(new Date()),y=ld(new Date(Date.now()-864e5));return (s.last===t||s.last===y)?(s.n||0):0;}
 function markPlay(){const s=store.get("cb:streak")||{},t=ld(new Date());if(s.last===t)return;const y=ld(new Date(Date.now()-864e5));store.set("cb:streak",{last:t,n:s.last===y?(s.n||0)+1:1});}
-function drawStreak(){const n=streakNow(),e=$("streak");if(!e)return;e.hidden=!n;e.textContent="🔥 "+n;e.setAttribute("aria-label",n+" gün seri");}
+function drawStreak(){drawGardenBtn();const n=streakNow(),e=$("streak");if(!e)return;e.hidden=!n;e.textContent="🔥 "+n;e.setAttribute("aria-label",n+" gün seri");}
 const TREES=["pine","oak","autumn","cherry","cypress"];
 const SPECIALS=[{t:"palm",name:"Palmiye",lv:"A2",need:20},{t:"sakura",name:"Sakura",lv:"B1",need:25},{t:"gold",name:"Altın ağaç",lv:"B2",need:40}];
 const TNAMES={pine:"Çam",oak:"Meşe",autumn:"Sonbahar",cherry:"Kiraz",cypress:"Servi"};
@@ -445,24 +455,35 @@ if(se==="autumn"&&d<0.4)for(let k=0;k<3;k++){const px=x+(rg()-0.5)*tw*0.55,py=y+
 if(se==="winter"&&d<0.25){const px=x+(rg()-0.5)*tw*0.4,py=y+th/2;o+=`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="4" ry="1.6" fill="#ffffff"/>`;}}
 return o+`<polygon points="${P([ox,oy,ox+n*tw/2,oy+n*th/2,ox,oy+n*th,ox-n*tw/2,oy+n*th/2])}" fill="none" stroke="${S.edge}" stroke-width="1"/>`;}
 function snowfall(W,H,k){if(season()!=="winter")return "";const rg=mulberry(99+k);let o="";for(let i=0;i<k;i++)o+=`<circle cx="${(rg()*W).toFixed(1)}" cy="${(rg()*H).toFixed(1)}" r="${(0.8+rg()*1.4).toFixed(1)}" fill="#fff" opacity=".9"/>`;return o;}
-function gardenSVG(trees){const se=season(),sn=se==="winter",n=Math.min(14,Math.max(4,Math.ceil(Math.sqrt(trees*1.7+2)))),tw=40,th=20,dep=16,top=44,W=n*tw+20,ox=W/2,oy=top,H=top+n*th+dep+6;
-const cells=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)cells.push([r,c]);const rg=mulberry(7919*n+13);for(let i=cells.length-1;i>0;i--){const j=Math.floor(rg()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
-const put=cells.slice(0,trees).map((cell,i)=>[cell[0],cell[1],treeType(i)]).sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]));
-let o=block(ox,oy,n,tw,th,dep,se);for(const [r,c,t] of put){const x=ox+(c-r)*tw/2,y=oy+(c+r+1)*th/2;o+=treeSVG(t,x,y,0.85,sn);}
-return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bahçende ${trees} ağaç var">${o}${snowfall(W,H,26)}</svg>`;}
+function autoLayout(trees){const n=Math.min(14,Math.max(4,Math.ceil(Math.sqrt(trees*1.7+2))));const cells=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)cells.push([r,c]);const rg=mulberry(7919*n+13);for(let i=cells.length-1;i>0;i--){const j=Math.floor(rg()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}return cells.slice(0,trees).map((cell,i)=>[cell[0],cell[1],treeType(i)]);}
+function plants(){let a=store.get("cb:plant");if(!Array.isArray(a)){a=autoLayout(Math.floor(totalDone()/10));store.set("cb:plant",a);}return a;}
+function pending(){return Math.max(0,Math.floor(totalDone()/10)-plants().length);}
+function availTypes(){const u=store.get("cb:unl")||{};return TREES.concat(SPECIALS.filter(s=>s.t in u).map(s=>s.t));}
+let G=null,newCell=null,selT=null;
+function gardenSVG(pl,pend){const se=season(),sn=se==="winter";let n=Math.min(14,Math.max(4,Math.ceil(Math.sqrt((pl.length+pend)*1.7+2))));for(const [r,c] of pl)n=Math.max(n,r+1,c+1);
+const tw=40,th=20,dep=16,top=44,W=n*tw+20,ox=W/2,oy=top,H=top+n*th+dep+6;G={n,tw,th,ox,oy};
+const put=pl.slice().sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]));
+let o=block(ox,oy,n,tw,th,dep,se)+'<polygon id="ghl" points="" fill="none"/>';for(const [r,c,t] of put){const x=ox+(c-r)*tw/2,y=oy+(c+r+1)*th/2,nw=newCell&&newCell[0]===r&&newCell[1]===c;o+=(nw?'<g class="pop">':'')+treeSVG(t,x,y,0.85,sn)+(nw?'</g>':'');}
+return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bahçende ${pl.length} ağaç var">${o}${snowfall(W,H,26)}</svg>`;}
+function cellAt(cx,cy){const sv=$("gplot").querySelector("svg");if(!sv||!G)return null;const pt=sv.createSVGPoint();pt.x=cx;pt.y=cy;const m=sv.getScreenCTM();if(!m)return null;const q=pt.matrixTransform(m.inverse());const u=(q.x-G.ox)/(G.tw/2),v=(q.y-G.oy)/(G.th/2),c=Math.floor((u+v)/2),r=Math.floor((v-u)/2);if(r<0||c<0||r>=G.n||c>=G.n)return null;return [r,c];}
+function isFree(rc){return !plants().some(p=>p[0]===rc[0]&&p[1]===rc[1]);}
+function hl(rc){const e=document.getElementById("ghl");if(!e)return;if(!rc){e.setAttribute("points","");return;}const [r,c]=rc,x=G.ox+(c-r)*G.tw/2,y=G.oy+(c+r)*G.th/2,ok=isFree(rc);e.setAttribute("points",[x,y,x+G.tw/2,y+G.th/2,x,y+G.th,x-G.tw/2,y+G.th/2].map(v=>v.toFixed(1)).join(" "));e.setAttribute("fill",ok?"rgba(255,255,255,.55)":"rgba(220,60,60,.35)");e.setAttribute("stroke",ok?"#2f8a3e":"#c33");e.setAttribute("stroke-width","1.5");}
+function plantAt(rc,t){if(!rc||!isFree(rc)||pending()<1||!availTypes().includes(t))return false;const a=plants();a.push([rc[0],rc[1],t]);store.set("cb:plant",a);newCell=rc;drawGarden();newCell=null;drawGardenBtn();return true;}
+function drawGardenBtn(){const b=$("gardenb");if(b)b.classList.toggle("has",pending()>0);}
 function curSVG(p,type){const se=season(),tw=120,th=60,dep=22,W=150,ox=W/2,oy=70,H=oy+th+dep+4;let o=block(ox,oy,1,tw,th,dep,se);const x=ox,y=oy+th/2+4;
-o+=p===0?sprout(x,y,1.4):p<3?sprout(x,y,1.6+p*0.5):treeSVG(type,x,y,0.9+p*0.2,se==="winter");return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}${snowfall(W,H,10)}</svg>`;}
-function drawGarden(){checkUnlocks();const se=season(),w=totalDone(),grown=Math.floor(w/10),p=w%10,type=treeType(grown);
+o+=sprout(x,y,1.4+p*0.22);return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}${snowfall(W,H,10)}</svg>`;}
+function drawGarden(){checkUnlocks();const se=season(),w=totalDone(),p=w%10,pl=plants(),pend=pending(),type="";
 $("garden").style.background=SEASON[se].bg;$("gseason").textContent=SEASON[se].name;
 $("gcur").innerHTML=curSVG(p,type);$("gtxt").textContent="💧 "+p+" / 10";$("gfill").style.width=(p*10)+"%";
-$("gsub").textContent=(10-p)+" bölüm daha bitirince ağacın büyüyüp bahçene dikilecek.";
-$("gplot").innerHTML=gardenSVG(grown);$("gcount").textContent=grown?("Bahçende "+grown+" ağaç var · toplam "+w+" bölüm"):"Bahçen henüz boş. İlk ağacın 10 bölümde büyür.";
-const u=store.get("cb:unl")||{},ic=t=>`<svg viewBox="0 0 40 46" aria-hidden="true">${treeSVG(t,20,42,0.95,false)}</svg>`;
+$("gsub").textContent=pend?("🌱 "+pend+" fidan hakkın var! Aşağıdan bir ağacı tut, bahçende boş bir yere bırak."):((10-p)+" bölüm daha bitirince fidan hakkı kazanırsın.");
+const ic=t=>`<svg viewBox="0 0 40 46" aria-hidden="true">${treeSVG(t,20,42,0.95,false)}</svg>`;const tr=$("gtray");tr.hidden=!pend;tr.innerHTML=pend?('<p>Ağacı tutup bahçeye sürükle</p><div>'+availTypes().map(t=>`<button class="ti${t===selT?" sel":""}" data-t="${t}" aria-label="${(TNAMES[t]||SPECIALS.find(s=>s.t===t).name)} dik">${ic(t)}</button>`).join("")+'</div>'):"";
+$("gplot").innerHTML=gardenSVG(pl,pend);$("gcount").textContent=pl.length?("Bahçende "+pl.length+" ağaç var · toplam "+w+" bölüm"):pend?"Bahçen boş. İlk ağacını dik!":"Bahçen henüz boş. 10 bölüm bitirince ilk fidan hakkını kazanırsın.";
+const u=store.get("cb:unl")||{};
 $("gcol").innerHTML=TREES.map(t=>`<div class="tc">${ic(t)}<b>${TNAMES[t]}</b><small>Açık</small></div>`).join("")+SPECIALS.map(s=>{const ok=s.t in u,d=Math.min(doneCount(s.lv),s.need);return `<div class="tc${ok?" sp":" lk"}">${ic(s.t)}<b>${s.name}</b><small>${ok?"Açıldı ✓":s.lv+"'de "+s.need+" bölüm · "+d+"/"+s.need}</small></div>`;}).join("");}
 function openGarden(){try{if(!(history.state&&history.state.g))history.pushState({g:1},"");}catch(e){}const gn=$("gname");gn.value=store.get("cb:gname")||"";drawGarden();$("garden").hidden=false;document.body.classList.add("ingarden");}
 function hideGarden(){$("garden").hidden=true;document.body.classList.remove("ingarden");$("garden").style.transform="";}
 function closeGarden(){if(history.state&&history.state.g)history.back();else hideGarden();}
-function waterMsg(){const nw=checkUnlocks(),w=totalDone(),p=w%10;return (p===0?'<br><span class="wm">🌳 Ağacın büyüdü ve bahçene dikildi!</span>':'<br><span class="wm">💧 Ağacını suladın · '+p+'/10</span>')+nw.map(s=>'<br><span class="wm">🎉 Yeni ağaç türü açıldı: '+s.name+'!</span>').join("");}
+function waterMsg(){const nw=checkUnlocks(),w=totalDone(),p=w%10;return (p===0?'<br><span class="wm">🌱 Fidan hakkı kazandın! Bahçene gidip istediğin ağacı dik.</span>':'<br><span class="wm">💧 Ağacını suladın · '+p+'/10</span>')+nw.map(s=>'<br><span class="wm">🎉 Yeni ağaç türü açıldı: '+s.name+'!</span>').join("");}
 
 function after(){paint();save();const w=curWord();if(w&&cells(w).every((k,i)=>st.ent[k]===w.w[i]))markPlay();checkDone();}
 function checkDone(){if(st.done)return;for(const k in cellWord)if(st.ent[k]!==sol(+k))return;st.done=true;const nr=st.miss||0;st.stars=nr===0?3:nr<=3?2:1;clearInterval(timer);save();drawLevels();paint();showDone(true);}
@@ -496,13 +517,21 @@ $("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
 $("lv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.l===st.lv)return;save();st.lv=b.dataset.l;store.set("cb:lv",st.lv);st.mode==="ch"?showMap():load();});
 $("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.mode=b.dataset.m;store.set("cb:mode",st.mode);st.mode==="ch"?showMap():load();});
 $("mgrid").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)openCh(+b.dataset.n);});
+{let drag=null;const OFF=34;
+const end=()=>{if(drag){drag.g&&drag.g.remove();hl(null);}drag=null;};
+$("gtray").addEventListener("pointerdown",e=>{const b=e.target.closest(".ti");if(!b)return;e.preventDefault();drag={t:b.dataset.t,x:e.clientX,y:e.clientY,mv:false,g:null,id:e.pointerId};try{b.setPointerCapture(e.pointerId);}catch(_){}});
+$("gtray").addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.mv&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;if(!drag.mv){drag.mv=true;const g=document.createElement("div");g.id="ghost";g.innerHTML=`<svg viewBox="0 0 40 46">${treeSVG(drag.t,20,42,0.95,false)}</svg>`;document.body.appendChild(g);drag.g=g;}
+e.preventDefault();drag.g.style.left=e.clientX+"px";drag.g.style.top=(e.clientY-OFF+6)+"px";const rc=cellAt(e.clientX,e.clientY-OFF);hl(rc);drag.rc=rc;});
+$("gtray").addEventListener("pointerup",e=>{if(!drag||e.pointerId!==drag.id)return;if(drag.mv){const rc=cellAt(e.clientX,e.clientY-OFF),t=drag.t;end();plantAt(rc,t);}else{const t=drag.t;end();selT=selT===t?null:t;drawGarden();}});
+$("gtray").addEventListener("pointercancel",end);
+$("gplot").addEventListener("click",e=>{if(!selT||!pending())return;const rc=cellAt(e.clientX,e.clientY);if(rc&&isFree(rc)){const t=selT;selT=null;plantAt(rc,t);}});}
 $("back").onclick=()=>window.goBack();$("gardenb").onclick=openGarden;$("gx").onclick=closeGarden;$("gname").addEventListener("input",e=>store.set("cb:gname",e.target.value.slice(0,24)));$("gname").addEventListener("blur",e=>{const v=e.target.value.trim();e.target.value=v;store.set("cb:gname",v);});$("gname").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur();});
 $("bchk").onclick=()=>{let wrong=0;for(const k in st.ent){if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;delete st.gd[k];wrong++;}else{st.gd[k]=1;delete st.bad[k];}}save();paint();fk();};
 window.addEventListener("pagehide",save);
 {let sx=0,sy=0,dx=0,on=false,t0=0;const ing=()=>document.body.classList.contains("ingarden");const els=()=>ing()?[$("garden")]:[document.querySelector(".play"),document.querySelector(".bar")];
 const set=(x,an)=>{for(const e of els()){e.style.transition=an?"transform .22s ease-out":"none";e.style.transform=x?"translateX("+x+"px)":"";}};
 const goBack=()=>{if(ing()){closeGarden();return;}if(history.state&&history.state.ch)history.back();else showMap();};window.goBack=goBack;
-document.addEventListener("touchstart",e=>{if((document.body.classList.contains("inmap")&&!ing())||e.touches.length!==1)return;const t=e.touches[0];if(t.clientX>30)return;on=true;sx=t.clientX;sy=t.clientY;dx=0;t0=Date.now();},{passive:true});
+document.addEventListener("touchstart",e=>{if((document.body.classList.contains("inmap")&&!ing())||e.touches.length!==1)return;const t=e.touches[0];if(t.clientX>30||(e.target.closest&&e.target.closest("#gtray")))return;on=true;sx=t.clientX;sy=t.clientY;dx=0;t0=Date.now();},{passive:true});
 document.addEventListener("touchmove",e=>{if(!on)return;const t=e.touches[0];dx=t.clientX-sx;const dy=Math.abs(t.clientY-sy);if(dx<8){if(dy>20){on=false;set(0,true);}return;}if(dy>dx*1.5&&dx<30){on=false;set(0,true);return;}e.preventDefault();set(dx,false);},{passive:false});
 document.addEventListener("touchend",()=>{if(!on)return;on=false;const v=dx/Math.max(1,Date.now()-t0);if(dx>innerWidth*0.3||(dx>50&&v>0.5)){set(innerWidth,true);setTimeout(()=>{goBack();set(0,false);},210);}else if(dx>0)set(0,true);});
 document.addEventListener("touchcancel",()=>{if(on){on=false;set(0,true);}});
@@ -517,7 +546,7 @@ g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.sc
 window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
 if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
 window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
-{const APPV="25";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="26";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
