@@ -150,11 +150,11 @@ body:not(.mch) .bk{display:none}
 .tc svg{width:40px;height:46px}.tc b{font-size:13px}.tc small{font-size:11.5px;color:#4d6340;line-height:1.2}
 .tc.lk svg{filter:grayscale(1) brightness(1.15);opacity:.45}.tc.lk{border-style:dashed}
 .tc.sp{border-color:#e2b93b;background:#fffaf0}
-#gtray{margin:12px 0 0;background:#fff;border:2px dashed #8cbf6a;border-radius:16px;padding:8px 10px 10px;text-align:center}
-#gtray p{margin:0 0 6px;font-size:13px;color:#4d6340;font-weight:600}
-#gtray div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.ti{width:52px;height:58px;border-radius:12px;border:1.5px solid #d6e8c6;background:#f6fbf1;padding:2px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
-.ti svg{width:100%;height:100%;pointer-events:none}.ti.sel{border-color:#2f8a3e;box-shadow:0 0 0 2px #2f8a3e inset;background:#e6f4da}
+#gtray{margin:14px 0 0}
+#gtray div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ti{width:50px;height:56px;border-radius:18px;border:0;background:rgba(255,255,255,.6);box-shadow:0 2px 8px rgba(40,60,20,.08);padding:3px;animation:fl 3.2s ease-in-out infinite;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.ti svg{width:100%;height:100%;pointer-events:none}.ti:nth-child(2n){animation-delay:-1.6s}.ti:nth-child(3n){animation-delay:-.8s}.ti.sel{background:#fff;box-shadow:0 0 0 2px rgba(47,138,62,.5),0 4px 12px rgba(40,60,20,.15)}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 #ghost{position:fixed;z-index:60;width:64px;height:74px;pointer-events:none;transform:translate(-50%,-100%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
 #ghost svg{width:100%;height:100%}
 .pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
@@ -475,15 +475,15 @@ o+=sprout(x,y,1.4+p*0.22);return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true
 function drawGarden(){checkUnlocks();const se=season(),w=totalDone(),p=w%10,pl=plants(),pend=pending(),type="";
 $("garden").style.background=SEASON[se].bg;$("gseason").textContent=SEASON[se].name;
 $("gcur").innerHTML=curSVG(p,type);$("gtxt").textContent="💧 "+p+" / 10";$("gfill").style.width=(p*10)+"%";
-$("gsub").textContent=pend?("🌱 "+pend+" fidan hakkın var! Aşağıdan bir ağacı tut, bahçende boş bir yere bırak."):((10-p)+" bölüm daha bitirince fidan hakkı kazanırsın.");
-const ic=t=>`<svg viewBox="0 0 40 46" aria-hidden="true">${treeSVG(t,20,42,0.95,false)}</svg>`;const tr=$("gtray");tr.hidden=!pend;tr.innerHTML=pend?('<p>Ağacı tutup bahçeye sürükle</p><div>'+availTypes().map(t=>`<button class="ti${t===selT?" sel":""}" data-t="${t}" aria-label="${(TNAMES[t]||SPECIALS.find(s=>s.t===t).name)} dik">${ic(t)}</button>`).join("")+'</div>'):"";
-$("gplot").innerHTML=gardenSVG(pl,pend);$("gcount").textContent=pl.length?("Bahçende "+pl.length+" ağaç var · toplam "+w+" bölüm"):pend?"Bahçen boş. İlk ağacını dik!":"Bahçen henüz boş. 10 bölüm bitirince ilk fidan hakkını kazanırsın.";
+$("gsub").textContent=pend?("🌱 "+pend):((10-p)+" bölüm daha bitirince fidan hakkı kazanırsın.");
+const ic=t=>`<svg viewBox="0 0 40 46" aria-hidden="true">${treeSVG(t,20,42,0.95,false)}</svg>`;const tr=$("gtray");tr.hidden=!pend;tr.innerHTML=pend?('<div>'+availTypes().map(t=>`<button class="ti${t===selT?" sel":""}" data-t="${t}" aria-label="${(TNAMES[t]||SPECIALS.find(s=>s.t===t).name)} dik">${ic(t)}</button>`).join("")+'</div>'):"";
+$("gplot").innerHTML=gardenSVG(pl,pend);$("gcount").textContent=pl.length?("Bahçende "+pl.length+" ağaç var · toplam "+w+" bölüm"):pend?"":"Bahçen henüz boş. 10 bölüm bitirince ilk fidan hakkını kazanırsın.";
 const u=store.get("cb:unl")||{};
 $("gcol").innerHTML=TREES.map(t=>`<div class="tc">${ic(t)}<b>${TNAMES[t]}</b><small>Açık</small></div>`).join("")+SPECIALS.map(s=>{const ok=s.t in u,d=Math.min(doneCount(s.lv),s.need);return `<div class="tc${ok?" sp":" lk"}">${ic(s.t)}<b>${s.name}</b><small>${ok?"Açıldı ✓":s.lv+"'de "+s.need+" bölüm · "+d+"/"+s.need}</small></div>`;}).join("");}
 function openGarden(){try{if(!(history.state&&history.state.g))history.pushState({g:1},"");}catch(e){}const gn=$("gname");gn.value=store.get("cb:gname")||"";drawGarden();$("garden").hidden=false;document.body.classList.add("ingarden");}
 function hideGarden(){$("garden").hidden=true;document.body.classList.remove("ingarden");$("garden").style.transform="";}
 function closeGarden(){if(history.state&&history.state.g)history.back();else hideGarden();}
-function waterMsg(){const nw=checkUnlocks(),w=totalDone(),p=w%10;return (p===0?'<br><span class="wm">🌱 Fidan hakkı kazandın! Bahçene gidip istediğin ağacı dik.</span>':'<br><span class="wm">💧 Ağacını suladın · '+p+'/10</span>')+nw.map(s=>'<br><span class="wm">🎉 Yeni ağaç türü açıldı: '+s.name+'!</span>').join("");}
+function waterMsg(){const nw=checkUnlocks(),w=totalDone(),p=w%10;return (p===0?'<br><span class="wm">🌱 Fidan hakkı kazandın!</span>':'<br><span class="wm">💧 Ağacını suladın · '+p+'/10</span>')+nw.map(s=>'<br><span class="wm">🎉 Yeni ağaç türü açıldı: '+s.name+'!</span>').join("");}
 
 function after(){paint();save();const w=curWord();if(w&&cells(w).every((k,i)=>st.ent[k]===w.w[i]))markPlay();checkDone();}
 function checkDone(){if(st.done)return;for(const k in cellWord)if(st.ent[k]!==sol(+k))return;st.done=true;const nr=st.miss||0;st.stars=nr===0?3:nr<=3?2:1;clearInterval(timer);save();drawLevels();paint();showDone(true);}
@@ -546,7 +546,7 @@ g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.sc
 window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
 if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
 window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
-{const APPV="26";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="27";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
