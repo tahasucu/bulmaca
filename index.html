@@ -208,7 +208,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 
 function buildOnce(pool,rnd){
   const L=[];for(let r=0;r<GH;r++)L.push(new Array(GW).fill(null));
-  const clue=new Map(),nolet=new Set(),dead=new Set(),used=new Set(),words=[],have=new Set();let hardN=0;
+  const clue=new Map(),nolet=new Set(),dead=new Set(),used=new Set(),words=[],have=new Set();let hardN=0,twoN=0;
   const K=(r,c)=>r*GW+c;
   const bylen={};
   for(const it of pool){(bylen[it.w.length]=bylen[it.w.length]||[]).push(it);}
@@ -246,7 +246,7 @@ function buildOnce(pool,rnd){
     for(let i=0;i<n;i++)L[sr+dr*i][sc+dc*i]=w[i];
     for(const [a,b] of [[sr-dr,sc-dc],[sr+dr*n,sc+dc*n]])if(a>=0&&b>=0&&a<GH&&b<GW&&!clue.has(K(a,b)))nolet.add(K(a,b));
     const o=clue.get(K(r,c))||{};o[slot]={d,w,t:it.c,lv:it.lv};clue.set(K(r,c),o);
-    nolet.add(K(r,c));used.add(w);if(it.h)hardN++;words.push({lv:it.lv,d,r:sr,c:sc,w,t:it.c,cr:r,cc:c,slot});have.add(d+","+sr+","+sc+","+n);
+    nolet.add(K(r,c));used.add(w);if(it.h)hardN++;if(w.length===2)twoN++;words.push({lv:it.lv,d,r:sr,c:sc,w,t:it.c,cr:r,cc:c,slot});have.add(d+","+sr+","+sc+","+n);
   }
   function firstEmpty(){for(let r=0;r<GH;r++)for(let c=0;c<GW;c++)if(L[r][c]===null&&!clue.has(K(r,c))&&!dead.has(K(r,c)))return [r,c];return null;}
   for(;;){
@@ -257,15 +257,14 @@ function buildOnce(pool,rnd){
         const cs=d==="A"?[[sr,sc-1,"R"],[sr-1,sc,"B"]]:[[sr-1,sc,"B"],[sr,sc-1,"R"]];
         for(const [cr,cc,s] of cs)if(cr>=0&&cc>=0){const key=d+cr+","+cc+s;if(!opts.has(key))opts.set(key,[d,cr,cc,s,k+1]);}}}
     for(const d of "AD")for(const s of "RB"){const key=d+tr+","+tc+s;if(!opts.has(key))opts.set(key,[d,tr,tc,s,0]);}
-    const cands=[];
-    for(const [d,r,c,s,minlen] of opts.values()){
+    const cands=[];const search=(al2)=>{for(const [d,r,c,s,minlen] of opts.values()){
       if(L[r][c]!==null)continue;
       const dr=d==="A"?0:1,dc=d==="A"?1:0,sr=s==="R"?r:r+1,sc=s==="R"?c+1:c;
       const pat=[];
       for(let n=1;n<=9;n++){const rr=sr+dr*(n-1),cc=sc+dc*(n-1);
         if(rr>=GH||cc>=GW||clue.has(K(rr,cc))||nolet.has(K(rr,cc))||(rr===r&&cc===c))break;
         pat.push(L[rr][cc]);
-        if(n<2||n<minlen)continue;
+        if(n<2||n<minlen||(n===2&&!al2))continue;
         for(const it of (bylen[n]||[])){
           if(used.has(it.w)||(it.h&&hardN>=HARDMAX))continue;
           let m=true;for(let i=0;i<n;i++)if(pat[i]!==null&&pat[i]!==it.w[i]){m=false;break;}
@@ -274,7 +273,7 @@ function buildOnce(pool,rnd){
           if(res){let sc2=res[0]+res[1]*4+rnd()*2+it.b;if(minlen===0)sc2-=1.5;if(clue.has(K(r,c)))sc2+=2;cands.push([sc2,it,d,r,c,s]);}
         }
       }
-    }
+    }};search(false);if(!cands.length&&FB2&&twoN<TWOMAX)search(true);
     if(!cands.length){nolet.add(K(tr,tc));dead.add(K(tr,tc));continue;}
     cands.sort((a,b)=>b[0]-a[0]);
     const top=cands.slice(0,2),p=top[Math.floor(rnd()*top.length)];
@@ -286,7 +285,7 @@ function buildOnce(pool,rnd){
   for(let r=0;r<GH;r++)for(let c=0;c<GW;c++)if(L[r][c]===null&&!clue.has(K(r,c)))empt++;
   return {L,clue,words,empt,cross};
 }
-let NOTWO=true,HARDMAX=1,WINDIV=8,FAV=9,P2=6,P3=1,LB=1;
+let TWOMAX=4,FB2=true,NOTWO=false,HARDMAX=1,WINDIV=8,FAV=9,P2=6,P3=1,LB=1;
 function generate(level,key,attempts){
   const li=LEVELS.indexOf(level),pool=[];const n=parseInt(String(key).replace(/\D/g,""))||hashStr(String(key))%50;
   const own=DICT[level].slice().sort((a,b)=>hashStr(a[0]+"#"+level)-hashStr(b[0]+"#"+level));const L=own.length;const NO2=NOTWO;
@@ -314,7 +313,7 @@ const NAMES={A1:"Başlangıç",A2:"Temel",B1:"Orta",B2:"İleri orta"};
 const MON=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const ld=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=ld(new Date());
-const NCH=50,GV=3;
+const NCH=50,GV=4;
 const st={mode:"ch",ch:1,key:null,lv:"A1",date:today,g:null,ent:{},rev:{},bad:{},sel:null,dir:"A",sec:0,done:false};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 try{const p=store.get("cb:lv");if(p&&LEVELS.includes(p))st.lv=p;}catch(e){}
@@ -490,7 +489,7 @@ g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.sc
 window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
 if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
 window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
-{const APPV="23";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="24";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
