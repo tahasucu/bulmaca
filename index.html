@@ -43,7 +43,7 @@ html,body,button,a,.c,#mgrid,#grid{touch-action:manipulation}html,body{overscrol
 <style>
 .top{max-width:720px;margin:0 auto;padding:20px 16px 8px}
 .ttl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;row-gap:6px;gap:12px;flex-wrap:wrap;border-top:6px solid var(--ink);padding-top:10px}
-.ttl>*:not(.skinb):not(.stk){display:none!important}.stk{display:inline-flex!important;align-items:center;gap:3px;background:#FAEEDA;color:#633806;border-radius:999px;padding:4px 11px;font-size:15px;font-weight:700;line-height:1.2}.stk[hidden]{display:none!important}.ttl{padding-top:0;border-top:0!important;justify-content:flex-end!important}
+.ttl>*:not(.skinb):not(.stk):not(.gb){display:none!important}.stk{display:inline-flex!important;align-items:center;gap:3px;background:#FAEEDA;color:#633806;border-radius:999px;padding:4px 11px;font-size:15px;font-weight:700;line-height:1.2}.stk[hidden]{display:none!important}.ttl{padding-top:0;border-top:0!important;justify-content:flex-end!important}
 h1{font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0;font-weight:850;text-wrap:balance}
 .dt{display:flex;align-items:center;gap:4px}
 .dt button{width:44px;height:44px;border:0;background:none;font-size:22px;border-radius:8px}
@@ -71,7 +71,7 @@ body.mch:not(.inmap){--chrome:190px}
 </style>
 <header class="top">
   <div class="ttl">
-    <span id="streak" class="stk" hidden></span><button class="skinb" aria-label="Temayı değiştir"></button>
+    <button id="gardenb" class="gb" aria-label="Bahçem"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="10.8" y="14" width="2.4" height="7" fill="#7a4a2a"/><circle cx="12" cy="10" r="7" fill="#4f9d3a"/><path d="M12 3 A7 7 0 0 1 12 17Z" fill="#73c254"/></svg></button><span id="streak" class="stk" hidden></span><button class="skinb" aria-label="Temayı değiştir"></button>
     <div class="mode" id="mode" role="group" aria-label="Oyun türü"><button data-m="ch">Bölümler</button><button data-m="day">Günün bulmacası</button></div>
     <div class="dt" id="dtw"><button id="prev" aria-label="Önceki gün">‹</button><span id="dlab"></span><button id="next" aria-label="Sonraki gün">›</button></div>
   </div>
@@ -123,6 +123,26 @@ body:not(.inmap) #map{display:none}
 body:not(.mch) .bk{display:none}
 #done button{margin-top:8px;min-height:44px;border:0;border-radius:10px;background:#fff;color:var(--ok);font-weight:700;padding:0 18px}
 </style>
+<style>
+#garden{position:fixed;inset:0;z-index:30;background:#f2f8ec;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px 30px;color:#23331a}
+#garden[hidden]{display:none}
+.gw{max-width:560px;margin:0 auto}
+.gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.gh h2{font:850 24px/1.1 Archivo,Inter,sans-serif;font-stretch:112%;margin:0}
+.gh button{width:40px;height:40px;border-radius:50%;border:2px solid #23331a;background:#fff;font-size:22px;line-height:1;color:#23331a}
+.gnow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 14px;border:1.5px solid #d6e8c6}
+#gcur{width:118px;flex:none}#gcur svg,#gplot svg{display:block;width:100%;height:auto}
+.ginfo{flex:1;min-width:0}.ginfo b{font-size:19px;display:block}
+.gbar{height:10px;border-radius:6px;background:#dbeccd;margin:6px 0;overflow:hidden}.gbar i{display:block;height:100%;background:#3d9be0;border-radius:6px;transition:width .5s}
+.ginfo small{font-size:13px;color:#4d6340;line-height:1.3;display:block}
+#gplot{margin:14px auto 4px;max-width:520px}
+#gcount{text-align:center;font-size:14px;color:#4d6340;margin:4px 0 0}
+.gb{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:#eaf6e0;padding:0;display:inline-grid!important;place-items:center;flex:none;cursor:pointer}
+.wm{display:inline-block;margin-top:4px;font-size:14px}
+</style>
+<section id="garden" hidden><div class="gw"><div class="gh"><h2>Bahçem</h2><button id="gx" aria-label="Kapat">×</button></div>
+<div class="gnow"><div id="gcur"></div><div class="ginfo"><b id="gtxt"></b><div class="gbar"><i id="gfill"></i></div><small id="gsub"></small></div></div>
+<div id="gplot"></div><p id="gcount"></p></div></section>
 <section id="map"><div class="mh"><h2 id="mt"></h2><span id="ms"></span></div><div id="mgrid"></div></section>
 <main class="play">
   <div class="meta"><span><button class="bk" id="back">‹ Bölümler</button> <span class="num" id="mlv">A1</span> · <span id="mcount"></span></span><button class="skinb" aria-label="Temayı değiştir"></button><span hidden style="display:none">Süre <span class="num" id="tm">0:00</span></span></div>
@@ -384,12 +404,38 @@ function sol(k){const r=Math.floor(k/GW),c=k%GW;return st.g.L[r][c];}
 function streakNow(){const s=store.get("cb:streak")||{},t=ld(new Date()),y=ld(new Date(Date.now()-864e5));return (s.last===t||s.last===y)?(s.n||0):0;}
 function markPlay(){const s=store.get("cb:streak")||{},t=ld(new Date());if(s.last===t)return;const y=ld(new Date(Date.now()-864e5));store.set("cb:streak",{last:t,n:s.last===y?(s.n||0)+1:1});}
 function drawStreak(){const n=streakNow(),e=$("streak");if(!e)return;e.hidden=!n;e.textContent="🔥 "+n;e.setAttribute("aria-label",n+" gün seri");}
+const TREES=["pine","oak","autumn","cherry","cypress"];
+function totalDone(){let n=0;for(const l of LEVELS)for(let i=1;i<=NCH;i++){const r=rec(l,"ch"+i);if(r&&r.done)n++;}return n;}
+function treeSVG(t,x,y,s){const f=v=>(+v).toFixed(1);let o=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(8*s)}" ry="${f(3.2*s)}" fill="rgba(40,60,20,.22)"/><rect x="${f(x-1.7*s)}" y="${f(y-8*s)}" width="${f(3.4*s)}" height="${f(8*s)}" fill="#7a4a2a"/><rect x="${f(x)}" y="${f(y-8*s)}" width="${f(1.7*s)}" height="${f(8*s)}" fill="#946039"/>`;
+if(t==="pine"){for(const [a,b,w] of [[27,10,10],[34,18,8],[40,25,6]])o+=`<polygon points="${f(x)},${f(y-a*s)} ${f(x-w*s)},${f(y-b*s)} ${f(x+w*s)},${f(y-b*s)}" fill="#2f7d4a"/><polygon points="${f(x)},${f(y-a*s)} ${f(x)},${f(y-b*s)} ${f(x+w*s)},${f(y-b*s)}" fill="#47a364"/>`;return o;}
+if(t==="cypress"){const cy=y-21*s;return o+`<ellipse cx="${f(x)}" cy="${f(cy)}" rx="${f(6*s)}" ry="${f(15*s)}" fill="#2e7a3f"/><path d="M${f(x)} ${f(cy-15*s)} A${f(6*s)} ${f(15*s)} 0 0 1 ${f(x)} ${f(cy+15*s)}Z" fill="#45a058"/>`;}
+const C={oak:["#4f9d3a","#73c254"],autumn:["#d9772b","#f2a24e"],cherry:["#dd7fa6","#f6b8d0"]}[t]||["#4f9d3a","#73c254"];const cy=y-18*s,r=10*s;
+return o+`<circle cx="${f(x)}" cy="${f(cy)}" r="${f(r)}" fill="${C[0]}"/><path d="M${f(x)} ${f(cy-r)} A${f(r)} ${f(r)} 0 0 1 ${f(x)} ${f(cy+r)}Z" fill="${C[1]}"/><circle cx="${f(x-4*s)}" cy="${f(cy-6*s)}" r="${f(3*s)}" fill="${C[1]}" opacity=".55"/>`;}
+function sprout(x,y,s){const f=v=>(+v).toFixed(1);return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(7*s)}" ry="${f(2.8*s)}" fill="#6b4425"/><path d="M${f(x)} ${f(y)} L${f(x)} ${f(y-9*s)}" stroke="#4c8a2a" stroke-width="${f(1.6*s)}"/><ellipse cx="${f(x-3.2*s)}" cy="${f(y-9*s)}" rx="${f(3.4*s)}" ry="${f(1.8*s)}" fill="#6cbf4d" transform="rotate(-25 ${f(x-3.2*s)} ${f(y-9*s)})"/><ellipse cx="${f(x+3.2*s)}" cy="${f(y-10*s)}" rx="${f(3.4*s)}" ry="${f(1.8*s)}" fill="#8ad06a" transform="rotate(25 ${f(x+3.2*s)} ${f(y-10*s)})"/>`;}
+function block(ox,oy,n,tw,th,dep){const P=(a)=>a.map(v=>v.toFixed(1)).join(" ");let o=`<polygon points="${P([ox-n*tw/2,oy+n*th/2,ox,oy+n*th,ox,oy+n*th+dep,ox-n*tw/2,oy+n*th/2+dep])}" fill="#9a6a3e"/><polygon points="${P([ox,oy+n*th,ox+n*tw/2,oy+n*th/2,ox+n*tw/2,oy+n*th/2+dep,ox,oy+n*th+dep])}" fill="#7b5230"/>`;
+for(let r=0;r<n;r++)for(let c=0;c<n;c++){const x=ox+(c-r)*tw/2,y=oy+(c+r)*th/2;o+=`<polygon points="${P([x,y,x+tw/2,y+th/2,x,y+th,x-tw/2,y+th/2])}" fill="${(r+c)%2?"#93cc4c":"#86c043"}"/>`;}
+return o+`<polygon points="${P([ox,oy,ox+n*tw/2,oy+n*th/2,ox,oy+n*th,ox-n*tw/2,oy+n*th/2])}" fill="none" stroke="#6fa83a" stroke-width="1"/>`;}
+function gardenSVG(trees){const n=Math.min(14,Math.max(4,Math.ceil(Math.sqrt(trees*1.7+2)))),tw=40,th=20,dep=16,top=44,W=n*tw+20,ox=W/2,oy=top;
+const cells=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)cells.push([r,c]);const rg=mulberry(7919*n+13);for(let i=cells.length-1;i>0;i--){const j=Math.floor(rg()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
+const put=cells.slice(0,trees).map((cell,i)=>[cell[0],cell[1],TREES[hashStr("t"+i)%TREES.length]]).sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]));
+let o=block(ox,oy,n,tw,th,dep);for(const [r,c,t] of put){const x=ox+(c-r)*tw/2,y=oy+(c+r+1)*th/2;o+=treeSVG(t,x,y,0.85);}
+return `<svg viewBox="0 0 ${W} ${top+n*th+dep+6}" role="img" aria-label="Bahçende ${trees} ağaç var">${o}</svg>`;}
+function curSVG(p,type){const tw=120,th=60,dep=22,W=150,ox=W/2,oy=70;let o=block(ox,oy,1,tw,th,dep);const x=ox,y=oy+th/2+4;
+o+=p===0?sprout(x,y,1.4):p<3?sprout(x,y,1.6+p*0.5):treeSVG(type,x,y,0.9+p*0.2);return `<svg viewBox="0 0 ${W} ${oy+th+dep+4}" aria-hidden="true">${o}</svg>`;}
+function drawGarden(){const w=totalDone(),grown=Math.floor(w/10),p=w%10,type=TREES[hashStr("t"+grown)%TREES.length];
+$("gcur").innerHTML=curSVG(p,type);$("gtxt").textContent="💧 "+p+" / 10";$("gfill").style.width=(p*10)+"%";
+$("gsub").textContent=(10-p)+" bölüm daha bitirince ağacın büyüyüp bahçene dikilecek.";
+$("gplot").innerHTML=gardenSVG(grown);$("gcount").textContent=grown?("Bahçende "+grown+" ağaç var · toplam "+w+" bölüm"):"Bahçen henüz boş. İlk ağacın 10 bölümde büyür.";}
+function openGarden(){drawGarden();$("garden").hidden=false;document.body.classList.add("ingarden");}
+function closeGarden(){$("garden").hidden=true;document.body.classList.remove("ingarden");}
+function waterMsg(){const w=totalDone(),p=w%10;return p===0?'<br><span class="wm">🌳 Ağacın büyüdü ve bahçene dikildi!</span>':'<br><span class="wm">💧 Ağacını suladın · '+p+'/10</span>';}
+
 function after(){paint();save();const w=curWord();if(w&&cells(w).every((k,i)=>st.ent[k]===w.w[i]))markPlay();checkDone();}
-function checkDone(){if(st.done)return;for(const k in cellWord)if(st.ent[k]!==sol(+k))return;st.done=true;const nr=st.miss||0;st.stars=nr===0?3:nr<=3?2:1;clearInterval(timer);save();drawLevels();paint();showDone();}
-function showDone(){const m=Math.floor(st.sec/60),s=st.sec%60,nr=st.miss||0;
+function checkDone(){if(st.done)return;for(const k in cellWord)if(st.ent[k]!==sol(+k))return;st.done=true;const nr=st.miss||0;st.stars=nr===0?3:nr<=3?2:1;clearInterval(timer);save();drawLevels();paint();showDone(true);}
+function showDone(fresh){const m=Math.floor(st.sec/60),s=st.sec%60,nr=st.miss||0;
   const sv=st.stars||(nr===0?3:nr<=3?2:1);
   const msg=(st.mode==="ch"?`✓ Bölüm ${st.ch} bitti! · `:"Tebrikler! ")+(nr?`${nr} yanlış harf`:"hatasız!");
-  $("done").innerHTML=esc(msg)+(st.mode==="ch"&&st.ch<NCH?'<br><button id="nxt">Sonraki bölüm ›</button>':"");$("done").className="on";
+  $("done").innerHTML=esc(msg)+(fresh&&st.mode==="ch"&&!st.wasDone?waterMsg():"")+(st.mode==="ch"&&st.ch<NCH?'<br><button id="nxt">Sonraki bölüm ›</button>':"");$("done").className="on";
   const nb=$("nxt");if(nb)nb.onclick=()=>openCh(st.ch+1);}
 function startTimer(){tick();timer=setInterval(()=>{if(document.hidden)return;st.sec++;tick();if(st.sec%10===0)save();},1000);}
 function tick(){$("tm").textContent=Math.floor(st.sec/60)+":"+String(st.sec%60).padStart(2,"0");}
@@ -416,7 +462,7 @@ $("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
 $("lv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.l===st.lv)return;save();st.lv=b.dataset.l;store.set("cb:lv",st.lv);st.mode==="ch"?showMap():load();});
 $("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.mode=b.dataset.m;store.set("cb:mode",st.mode);st.mode==="ch"?showMap():load();});
 $("mgrid").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)openCh(+b.dataset.n);});
-$("back").onclick=()=>window.goBack();
+$("back").onclick=()=>window.goBack();$("gardenb").onclick=openGarden;$("gx").onclick=closeGarden;
 $("bchk").onclick=()=>{let wrong=0;for(const k in st.ent){if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;delete st.gd[k];wrong++;}else{st.gd[k]=1;delete st.bad[k];}}save();paint();fk();};
 window.addEventListener("pagehide",save);
 {let sx=0,sy=0,dx=0,on=false,t0=0;const els=()=>[document.querySelector(".play"),document.querySelector(".bar")];
@@ -437,7 +483,7 @@ g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.sc
 window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
 if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
 window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
-{const APPV="19";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="20";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
