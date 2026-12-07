@@ -286,14 +286,16 @@ function buildOnce(pool,rnd){
   for(let r=0;r<GH;r++)for(let c=0;c<GW;c++)if(L[r][c]===null&&!clue.has(K(r,c)))empt++;
   return {L,clue,words,empt,cross};
 }
-const HARDMAX=1;
+let NOTWO=true,HARDMAX=1,WINDIV=8,FAV=9,P2=6,P3=1,LB=1;
 function generate(level,key,attempts){
   const li=LEVELS.indexOf(level),pool=[];const n=parseInt(String(key).replace(/\D/g,""))||hashStr(String(key))%50;
-  const own=DICT[level].slice().sort((a,b)=>hashStr(a[0]+"#"+level)-hashStr(b[0]+"#"+level));const L=own.length;
-  const step=Math.max(1,Math.round(L/7)),win=Math.round(L/4);
-  own.forEach(([w,c],idx)=>{const d=((idx-n*step)%L+L)%L;const fav=d<win;pool.push({w,c,lv:level,b:(fav?7:1)-(w.length===2?3:0)-(w.length>=8?4:0)});});
-  for(let i=0;i<li;i++)DICT[LEVELS[i]].forEach(([w,c])=>{if(w.length<=3||(i===li-1&&w.length<=5))pool.push({w,c,lv:LEVELS[i],b:(i===li-1?-1:-3)-(w.length===2?2:0)});});
-  if(li<LEVELS.length-1)DICT[LEVELS[li+1]].forEach(([w,c])=>{if(w.length>=3&&w.length<=7)pool.push({w,c,lv:LEVELS[li+1],b:-1,h:1});});
+  const own=DICT[level].slice().sort((a,b)=>hashStr(a[0]+"#"+level)-hashStr(b[0]+"#"+level));const L=own.length;const NO2=NOTWO;
+  const win=Math.max(20,Math.round(L/WINDIV)),step=win;
+  const lb=w=>w.length===2?-P2:w.length===3?-P3:(w.length>=4&&w.length<=7?LB:0)-(w.length>=8?4:0);
+  own.forEach(([w,c],idx)=>{if(NO2&&w.length===2)return;const d=((idx-n*step)%L+L)%L;const fav=d<win;pool.push({w,c,lv:level,b:(fav?FAV:0)+lb(w)});});
+  for(let i=0;i<li;i++)DICT[LEVELS[i]].forEach(([w,c])=>{if(NO2&&w.length===2)return;if(w.length<=3||(i===li-1&&w.length<=5))pool.push({w,c,lv:LEVELS[i],b:(i===li-1?-1:-3)+lb(w)});});
+  if(li<LEVELS.length-1)DICT[LEVELS[li+1]].forEach(([w,c])=>{if(w.length>=3&&w.length<=7)pool.push({w,c,lv:LEVELS[li+1],b:-1+lb(w),h:1});});
+  HARDMAX=li<=1?(n<=15?1:n<=35?2:3):(n<=25?1:2);
   const rnd=mulberry(hashStr(level+"|"+key));
   const ownSet=new Set(DICT[level].map(x=>x[0]));
   let best=null;
@@ -312,7 +314,7 @@ const NAMES={A1:"Başlangıç",A2:"Temel",B1:"Orta",B2:"İleri orta"};
 const MON=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const ld=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=ld(new Date());
-const NCH=50,GV=2;
+const NCH=50,GV=3;
 const st={mode:"ch",ch:1,key:null,lv:"A1",date:today,g:null,ent:{},rev:{},bad:{},sel:null,dir:"A",sec:0,done:false};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 try{const p=store.get("cb:lv");if(p&&LEVELS.includes(p))st.lv=p;}catch(e){}
@@ -488,7 +490,7 @@ g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.sc
 window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
 if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
 window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
-{const APPV="22";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="23";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
