@@ -143,10 +143,17 @@ body:not(.mch) .bk{display:none}
 #gcount{text-align:center;font-size:14px;color:#4d6340;margin:4px 0 0}
 .gb{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:#eaf6e0;padding:0;display:inline-grid!important;place-items:center;flex:none;cursor:pointer}
 .wm{display:inline-block;margin-top:4px;font-size:14px}
+.gse{text-align:center;font-size:13px;color:#4d6340;margin:2px 0 0}
+.gch{font:800 17px/1.2 Archivo,Inter,sans-serif;font-stretch:112%;margin:20px 0 8px}
+#gcol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tc{background:#fff;border:1.5px solid #d6e8c6;border-radius:12px;padding:6px 4px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
+.tc svg{width:40px;height:46px}.tc b{font-size:13px}.tc small{font-size:11.5px;color:#4d6340;line-height:1.2}
+.tc.lk svg{filter:grayscale(1) brightness(1.15);opacity:.45}.tc.lk{border-style:dashed}
+.tc.sp{border-color:#e2b93b;background:#fffaf0}
 </style>
 <section id="garden" hidden><div class="gw"><div class="gh"><label class="gn"><input id="gname" maxlength="24" aria-label="Bahçenin adı" placeholder="Bahçem" autocomplete="off" autocorrect="off" spellcheck="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="#4d6340" stroke-width="2" stroke-linejoin="round"/></svg></label><button id="gx" aria-label="Kapat">×</button></div>
 <div class="gnow"><div id="gcur"></div><div class="ginfo"><b id="gtxt"></b><div class="gbar"><i id="gfill"></i></div><small id="gsub"></small></div></div>
-<div id="gplot"></div><p id="gcount"></p></div></section>
+<div id="gplot"></div><p id="gcount"></p><p id="gseason" class="gse"></p><h3 class="gch">Ağaç koleksiyonu</h3><div id="gcol"></div></div></section>
 <section id="map"><div class="mh"><h2 id="mt"></h2><span id="ms"></span></div><div id="mgrid"></div></section>
 <main class="play">
   <div class="meta"><span><button class="bk" id="back">‹ Bölümler</button> <span class="num" id="mlv">A1</span> · <span id="mcount"></span></span><button class="skinb" aria-label="Temayı değiştir"></button><span hidden style="display:none">Süre <span class="num" id="tm">0:00</span></span></div>
@@ -410,31 +417,52 @@ function streakNow(){const s=store.get("cb:streak")||{},t=ld(new Date()),y=ld(ne
 function markPlay(){const s=store.get("cb:streak")||{},t=ld(new Date());if(s.last===t)return;const y=ld(new Date(Date.now()-864e5));store.set("cb:streak",{last:t,n:s.last===y?(s.n||0)+1:1});}
 function drawStreak(){const n=streakNow(),e=$("streak");if(!e)return;e.hidden=!n;e.textContent="🔥 "+n;e.setAttribute("aria-label",n+" gün seri");}
 const TREES=["pine","oak","autumn","cherry","cypress"];
+const SPECIALS=[{t:"palm",name:"Palmiye",lv:"A2",need:20},{t:"sakura",name:"Sakura",lv:"B1",need:25},{t:"gold",name:"Altın ağaç",lv:"B2",need:40}];
+const TNAMES={pine:"Çam",oak:"Meşe",autumn:"Sonbahar",cherry:"Kiraz",cypress:"Servi"};
+function season(){const m=new Date().getMonth();return m===11||m<2?"winter":m<5?"spring":m<8?"summer":"autumn";}
+const SEASON={winter:{bg:"#e4edf4",g:["#eef4f8","#e2ebf1"],edge:"#c9d6df",name:"❄️ Kış"},spring:{bg:"#f3f9ea",g:["#9ad45a","#8cca4b"],edge:"#74b23c",name:"🌸 İlkbahar"},summer:{bg:"#f2f8ec",g:["#93cc4c","#86c043"],edge:"#6fa83a",name:"☀️ Yaz"},autumn:{bg:"#f8f2e3",g:["#c2c454","#b4b746"],edge:"#9a9d39",name:"🍂 Sonbahar"}};
 function totalDone(){let n=0;for(const l of LEVELS)for(let i=1;i<=NCH;i++){const r=rec(l,"ch"+i);if(r&&r.done)n++;}return n;}
-function treeSVG(t,x,y,s){const f=v=>(+v).toFixed(1);let o=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(8*s)}" ry="${f(3.2*s)}" fill="rgba(40,60,20,.22)"/><rect x="${f(x-1.7*s)}" y="${f(y-8*s)}" width="${f(3.4*s)}" height="${f(8*s)}" fill="#7a4a2a"/><rect x="${f(x)}" y="${f(y-8*s)}" width="${f(1.7*s)}" height="${f(8*s)}" fill="#946039"/>`;
-if(t==="pine"){for(const [a,b,w] of [[27,10,10],[34,18,8],[40,25,6]])o+=`<polygon points="${f(x)},${f(y-a*s)} ${f(x-w*s)},${f(y-b*s)} ${f(x+w*s)},${f(y-b*s)}" fill="#2f7d4a"/><polygon points="${f(x)},${f(y-a*s)} ${f(x)},${f(y-b*s)} ${f(x+w*s)},${f(y-b*s)}" fill="#47a364"/>`;return o;}
-if(t==="cypress"){const cy=y-21*s;return o+`<ellipse cx="${f(x)}" cy="${f(cy)}" rx="${f(6*s)}" ry="${f(15*s)}" fill="#2e7a3f"/><path d="M${f(x)} ${f(cy-15*s)} A${f(6*s)} ${f(15*s)} 0 0 1 ${f(x)} ${f(cy+15*s)}Z" fill="#45a058"/>`;}
-const C={oak:["#4f9d3a","#73c254"],autumn:["#d9772b","#f2a24e"],cherry:["#dd7fa6","#f6b8d0"]}[t]||["#4f9d3a","#73c254"];const cy=y-18*s,r=10*s;
-return o+`<circle cx="${f(x)}" cy="${f(cy)}" r="${f(r)}" fill="${C[0]}"/><path d="M${f(x)} ${f(cy-r)} A${f(r)} ${f(r)} 0 0 1 ${f(x)} ${f(cy+r)}Z" fill="${C[1]}"/><circle cx="${f(x-4*s)}" cy="${f(cy-6*s)}" r="${f(3*s)}" fill="${C[1]}" opacity=".55"/>`;}
+function checkUnlocks(){const u=store.get("cb:unl")||{},grown=Math.floor(totalDone()/10),nw=[];for(const s of SPECIALS)if(!(s.t in u)&&doneCount(s.lv)>=s.need){u[s.t]=grown;nw.push(s);}if(nw.length)store.set("cb:unl",u);return nw;}
+function treeType(i){const u=store.get("cb:unl")||{},h=hashStr("t"+i),av=SPECIALS.filter(s=>(s.t in u)&&i>=u[s.t]).map(s=>s.t);if(av.length&&hashStr("s"+i)%3===0)return av[hashStr("q"+i)%av.length];return TREES[h%TREES.length];}
+function treeSVG(t,x,y,s,snow){const f=v=>(+v).toFixed(1);let o=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(8*s)}" ry="${f(3.2*s)}" fill="rgba(40,60,20,.22)"/>`;
+const trunk=(c1,c2)=>`<rect x="${f(x-1.7*s)}" y="${f(y-8*s)}" width="${f(3.4*s)}" height="${f(8*s)}" fill="${c1}"/><rect x="${f(x)}" y="${f(y-8*s)}" width="${f(1.7*s)}" height="${f(8*s)}" fill="${c2}"/>`;
+const cap=(cx,cy,r)=>snow?`<path d="M${f(cx-r*0.92)} ${f(cy-r*0.25)} A${f(r)} ${f(r)} 0 0 1 ${f(cx+r*0.92)} ${f(cy-r*0.25)} Q${f(cx)} ${f(cy-r*0.05)} ${f(cx-r*0.92)} ${f(cy-r*0.25)}Z" fill="#fff"/>`:"";
+if(t==="palm"){o+=`<path d="M${f(x-1.5*s)} ${f(y)} Q${f(x-1*s)} ${f(y-14*s)} ${f(x+3*s)} ${f(y-26*s)} L${f(x+5.5*s)} ${f(y-25.5*s)} Q${f(x+2*s)} ${f(y-14*s)} ${f(x+1.8*s)} ${f(y)}Z" fill="#9a6a3e"/>`;
+const tx=x+4.2*s,ty=y-26*s;for(const [ang,len,col] of [[-160,13,"#2f8a3e"],[-120,12,"#3fa44e"],[-60,12,"#3fa44e"],[-20,13,"#2f8a3e"],[-90,10,"#4fb85c"],[200,11,"#2f8a3e"],[20,11,"#3fa44e"]]){const a=ang*Math.PI/180,ex=tx+Math.cos(a)*len*s,ey=ty+Math.sin(a)*len*s*0.8+(Math.abs(ang)<90||ang>180?5*s:0);o+=`<path d="M${f(tx)} ${f(ty)} Q${f((tx+ex)/2)} ${f(Math.min(ty,ey)-4*s)} ${f(ex)} ${f(ey)} Q${f((tx+ex)/2)} ${f(Math.min(ty,ey)-1*s)} ${f(tx)} ${f(ty)}Z" fill="${col}"/>`;}
+o+=`<circle cx="${f(tx-1.5*s)}" cy="${f(ty+2*s)}" r="${f(1.6*s)}" fill="#7a4a2a"/><circle cx="${f(tx+1.5*s)}" cy="${f(ty+2.4*s)}" r="${f(1.6*s)}" fill="#6a3f22"/>`;if(snow)o+=`<ellipse cx="${f(tx)}" cy="${f(ty-1.5*s)}" rx="${f(5*s)}" ry="${f(1.8*s)}" fill="#fff"/>`;return o;}
+if(t==="pine"){o+=trunk("#7a4a2a","#946039");for(const [a,b,w] of [[27,10,10],[34,18,8],[40,25,6]]){o+=`<polygon points="${f(x)},${f(y-a*s)} ${f(x-w*s)},${f(y-b*s)} ${f(x+w*s)},${f(y-b*s)}" fill="#2f7d4a"/><polygon points="${f(x)},${f(y-a*s)} ${f(x)},${f(y-b*s)} ${f(x+w*s)},${f(y-b*s)}" fill="#47a364"/>`;if(snow)o+=`<polygon points="${f(x)},${f(y-a*s)} ${f(x-w*0.45*s)},${f(y-(a-(a-b)*0.45)*s)} ${f(x+w*0.45*s)},${f(y-(a-(a-b)*0.45)*s)}" fill="#fff"/>`;}return o;}
+if(t==="cypress"){const cy=y-21*s;o+=trunk("#7a4a2a","#946039")+`<ellipse cx="${f(x)}" cy="${f(cy)}" rx="${f(6*s)}" ry="${f(15*s)}" fill="#2e7a3f"/><path d="M${f(x)} ${f(cy-15*s)} A${f(6*s)} ${f(15*s)} 0 0 1 ${f(x)} ${f(cy+15*s)}Z" fill="#45a058"/>`;if(snow)o+=`<ellipse cx="${f(x)}" cy="${f(cy-11*s)}" rx="${f(3.6*s)}" ry="${f(4*s)}" fill="#fff"/>`;return o;}
+if(t==="sakura"){o+=trunk("#5a3424","#6e412d");const cy=y-19*s;for(const [dx,dy,r,c] of [[-6,1,7,"#f29dbd"],[6,1,7,"#f7b5cd"],[0,-5,8.5,"#f6a9c6"],[0,2,7,"#fbc8da"]])o+=`<circle cx="${f(x+dx*s)}" cy="${f(cy+dy*s)}" r="${f(r*s)}" fill="${c}"/>`;for(const [dx,dy] of [[-6,-3],[4,-8],[7,3],[-2,4],[-8,5],[2,-1]])o+=`<circle cx="${f(x+dx*s)}" cy="${f(cy+dy*s)}" r="${f(1.1*s)}" fill="#fff"/>`;o+=cap(x,cy-5*s,8.5*s);return o;}
+if(t==="gold"){o+=trunk("#8a5a2a","#a06a33");const cy=y-18*s,r=10*s;o+=`<circle cx="${f(x)}" cy="${f(cy)}" r="${f(r)}" fill="#d9a514"/><path d="M${f(x)} ${f(cy-r)} A${f(r)} ${f(r)} 0 0 1 ${f(x)} ${f(cy+r)}Z" fill="#f2cc3d"/><circle cx="${f(x-4*s)}" cy="${f(cy-5*s)}" r="${f(3*s)}" fill="#fbe58a"/>`;for(const [dx,dy,k] of [[6,-9,2.6],[-8,-2,1.8],[3,5,1.6]])o+=`<path d="M${f(x+dx*s)} ${f(cy+(dy-k)*s)} L${f(x+(dx+k*0.35)*s)} ${f(cy+dy*s)} L${f(x+dx*s)} ${f(cy+(dy+k)*s)} L${f(x+(dx-k*0.35)*s)} ${f(cy+dy*s)}Z" fill="#fff"/>`;o+=cap(x,cy,r);return o;}
+o+=trunk("#7a4a2a","#946039");const C={oak:["#4f9d3a","#73c254"],autumn:["#d9772b","#f2a24e"],cherry:["#dd7fa6","#f6b8d0"]}[t]||["#4f9d3a","#73c254"];const cy=y-18*s,r=10*s;
+return o+`<circle cx="${f(x)}" cy="${f(cy)}" r="${f(r)}" fill="${C[0]}"/><path d="M${f(x)} ${f(cy-r)} A${f(r)} ${f(r)} 0 0 1 ${f(x)} ${f(cy+r)}Z" fill="${C[1]}"/><circle cx="${f(x-4*s)}" cy="${f(cy-6*s)}" r="${f(3*s)}" fill="${C[1]}" opacity=".55"/>`+cap(x,cy,r);}
 function sprout(x,y,s){const f=v=>(+v).toFixed(1);return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(7*s)}" ry="${f(2.8*s)}" fill="#6b4425"/><path d="M${f(x)} ${f(y)} L${f(x)} ${f(y-9*s)}" stroke="#4c8a2a" stroke-width="${f(1.6*s)}"/><ellipse cx="${f(x-3.2*s)}" cy="${f(y-9*s)}" rx="${f(3.4*s)}" ry="${f(1.8*s)}" fill="#6cbf4d" transform="rotate(-25 ${f(x-3.2*s)} ${f(y-9*s)})"/><ellipse cx="${f(x+3.2*s)}" cy="${f(y-10*s)}" rx="${f(3.4*s)}" ry="${f(1.8*s)}" fill="#8ad06a" transform="rotate(25 ${f(x+3.2*s)} ${f(y-10*s)})"/>`;}
-function block(ox,oy,n,tw,th,dep){const P=(a)=>a.map(v=>v.toFixed(1)).join(" ");let o=`<polygon points="${P([ox-n*tw/2,oy+n*th/2,ox,oy+n*th,ox,oy+n*th+dep,ox-n*tw/2,oy+n*th/2+dep])}" fill="#9a6a3e"/><polygon points="${P([ox,oy+n*th,ox+n*tw/2,oy+n*th/2,ox+n*tw/2,oy+n*th/2+dep,ox,oy+n*th+dep])}" fill="#7b5230"/>`;
-for(let r=0;r<n;r++)for(let c=0;c<n;c++){const x=ox+(c-r)*tw/2,y=oy+(c+r)*th/2;o+=`<polygon points="${P([x,y,x+tw/2,y+th/2,x,y+th,x-tw/2,y+th/2])}" fill="${(r+c)%2?"#93cc4c":"#86c043"}"/>`;}
-return o+`<polygon points="${P([ox,oy,ox+n*tw/2,oy+n*th/2,ox,oy+n*th,ox-n*tw/2,oy+n*th/2])}" fill="none" stroke="#6fa83a" stroke-width="1"/>`;}
-function gardenSVG(trees){const n=Math.min(14,Math.max(4,Math.ceil(Math.sqrt(trees*1.7+2)))),tw=40,th=20,dep=16,top=44,W=n*tw+20,ox=W/2,oy=top;
+function block(ox,oy,n,tw,th,dep,se){const S=SEASON[se],P=(a)=>a.map(v=>v.toFixed(1)).join(" ");let o=`<polygon points="${P([ox-n*tw/2,oy+n*th/2,ox,oy+n*th,ox,oy+n*th+dep,ox-n*tw/2,oy+n*th/2+dep])}" fill="#9a6a3e"/><polygon points="${P([ox,oy+n*th,ox+n*tw/2,oy+n*th/2,ox+n*tw/2,oy+n*th/2+dep,ox,oy+n*th+dep])}" fill="#7b5230"/>`;
+if(se==="winter")o+=`<polygon points="${P([ox-n*tw/2,oy+n*th/2,ox,oy+n*th,ox,oy+n*th+4,ox-n*tw/2,oy+n*th/2+4])}" fill="#fff"/><polygon points="${P([ox,oy+n*th,ox+n*tw/2,oy+n*th/2,ox+n*tw/2,oy+n*th/2+4,ox,oy+n*th+4])}" fill="#e9f0f5"/>`;
+const rg=mulberry(31*n+7);for(let r=0;r<n;r++)for(let c=0;c<n;c++){const x=ox+(c-r)*tw/2,y=oy+(c+r)*th/2;o+=`<polygon points="${P([x,y,x+tw/2,y+th/2,x,y+th,x-tw/2,y+th/2])}" fill="${S.g[(r+c)%2]}"/>`;
+const d=rg();if(se==="spring"&&d<0.35)for(let k=0;k<3;k++){const px=x+(rg()-0.5)*tw*0.55,py=y+th/2+(rg()-0.5)*th*0.5;o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="1.6" fill="${["#ffffff","#ffd84d","#f59ac0"][k]}"/>`;}
+if(se==="autumn"&&d<0.4)for(let k=0;k<3;k++){const px=x+(rg()-0.5)*tw*0.55,py=y+th/2+(rg()-0.5)*th*0.5;o+=`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="2" ry="1.1" fill="${["#d9772b","#c9462c","#e8a33b"][k]}"/>`;}
+if(se==="winter"&&d<0.25){const px=x+(rg()-0.5)*tw*0.4,py=y+th/2;o+=`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="4" ry="1.6" fill="#ffffff"/>`;}}
+return o+`<polygon points="${P([ox,oy,ox+n*tw/2,oy+n*th/2,ox,oy+n*th,ox-n*tw/2,oy+n*th/2])}" fill="none" stroke="${S.edge}" stroke-width="1"/>`;}
+function snowfall(W,H,k){if(season()!=="winter")return "";const rg=mulberry(99+k);let o="";for(let i=0;i<k;i++)o+=`<circle cx="${(rg()*W).toFixed(1)}" cy="${(rg()*H).toFixed(1)}" r="${(0.8+rg()*1.4).toFixed(1)}" fill="#fff" opacity=".9"/>`;return o;}
+function gardenSVG(trees){const se=season(),sn=se==="winter",n=Math.min(14,Math.max(4,Math.ceil(Math.sqrt(trees*1.7+2)))),tw=40,th=20,dep=16,top=44,W=n*tw+20,ox=W/2,oy=top,H=top+n*th+dep+6;
 const cells=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)cells.push([r,c]);const rg=mulberry(7919*n+13);for(let i=cells.length-1;i>0;i--){const j=Math.floor(rg()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
-const put=cells.slice(0,trees).map((cell,i)=>[cell[0],cell[1],TREES[hashStr("t"+i)%TREES.length]]).sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]));
-let o=block(ox,oy,n,tw,th,dep);for(const [r,c,t] of put){const x=ox+(c-r)*tw/2,y=oy+(c+r+1)*th/2;o+=treeSVG(t,x,y,0.85);}
-return `<svg viewBox="0 0 ${W} ${top+n*th+dep+6}" role="img" aria-label="Bahçende ${trees} ağaç var">${o}</svg>`;}
-function curSVG(p,type){const tw=120,th=60,dep=22,W=150,ox=W/2,oy=70;let o=block(ox,oy,1,tw,th,dep);const x=ox,y=oy+th/2+4;
-o+=p===0?sprout(x,y,1.4):p<3?sprout(x,y,1.6+p*0.5):treeSVG(type,x,y,0.9+p*0.2);return `<svg viewBox="0 0 ${W} ${oy+th+dep+4}" aria-hidden="true">${o}</svg>`;}
-function drawGarden(){const w=totalDone(),grown=Math.floor(w/10),p=w%10,type=TREES[hashStr("t"+grown)%TREES.length];
+const put=cells.slice(0,trees).map((cell,i)=>[cell[0],cell[1],treeType(i)]).sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]));
+let o=block(ox,oy,n,tw,th,dep,se);for(const [r,c,t] of put){const x=ox+(c-r)*tw/2,y=oy+(c+r+1)*th/2;o+=treeSVG(t,x,y,0.85,sn);}
+return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bahçende ${trees} ağaç var">${o}${snowfall(W,H,26)}</svg>`;}
+function curSVG(p,type){const se=season(),tw=120,th=60,dep=22,W=150,ox=W/2,oy=70,H=oy+th+dep+4;let o=block(ox,oy,1,tw,th,dep,se);const x=ox,y=oy+th/2+4;
+o+=p===0?sprout(x,y,1.4):p<3?sprout(x,y,1.6+p*0.5):treeSVG(type,x,y,0.9+p*0.2,se==="winter");return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}${snowfall(W,H,10)}</svg>`;}
+function drawGarden(){checkUnlocks();const se=season(),w=totalDone(),grown=Math.floor(w/10),p=w%10,type=treeType(grown);
+$("garden").style.background=SEASON[se].bg;$("gseason").textContent=SEASON[se].name;
 $("gcur").innerHTML=curSVG(p,type);$("gtxt").textContent="💧 "+p+" / 10";$("gfill").style.width=(p*10)+"%";
 $("gsub").textContent=(10-p)+" bölüm daha bitirince ağacın büyüyüp bahçene dikilecek.";
-$("gplot").innerHTML=gardenSVG(grown);$("gcount").textContent=grown?("Bahçende "+grown+" ağaç var · toplam "+w+" bölüm"):"Bahçen henüz boş. İlk ağacın 10 bölümde büyür.";}
+$("gplot").innerHTML=gardenSVG(grown);$("gcount").textContent=grown?("Bahçende "+grown+" ağaç var · toplam "+w+" bölüm"):"Bahçen henüz boş. İlk ağacın 10 bölümde büyür.";
+const u=store.get("cb:unl")||{},ic=t=>`<svg viewBox="0 0 40 46" aria-hidden="true">${treeSVG(t,20,42,0.95,false)}</svg>`;
+$("gcol").innerHTML=TREES.map(t=>`<div class="tc">${ic(t)}<b>${TNAMES[t]}</b><small>Açık</small></div>`).join("")+SPECIALS.map(s=>{const ok=s.t in u,d=Math.min(doneCount(s.lv),s.need);return `<div class="tc${ok?" sp":" lk"}">${ic(s.t)}<b>${s.name}</b><small>${ok?"Açıldı ✓":s.lv+"'de "+s.need+" bölüm · "+d+"/"+s.need}</small></div>`;}).join("");}
 function openGarden(){try{if(!(history.state&&history.state.g))history.pushState({g:1},"");}catch(e){}const gn=$("gname");gn.value=store.get("cb:gname")||"";drawGarden();$("garden").hidden=false;document.body.classList.add("ingarden");}
 function hideGarden(){$("garden").hidden=true;document.body.classList.remove("ingarden");$("garden").style.transform="";}
 function closeGarden(){if(history.state&&history.state.g)history.back();else hideGarden();}
-function waterMsg(){const w=totalDone(),p=w%10;return p===0?'<br><span class="wm">🌳 Ağacın büyüdü ve bahçene dikildi!</span>':'<br><span class="wm">💧 Ağacını suladın · '+p+'/10</span>';}
+function waterMsg(){const nw=checkUnlocks(),w=totalDone(),p=w%10;return (p===0?'<br><span class="wm">🌳 Ağacın büyüdü ve bahçene dikildi!</span>':'<br><span class="wm">💧 Ağacını suladın · '+p+'/10</span>')+nw.map(s=>'<br><span class="wm">🎉 Yeni ağaç türü açıldı: '+s.name+'!</span>').join("");}
 
 function after(){paint();save();const w=curWord();if(w&&cells(w).every((k,i)=>st.ent[k]===w.w[i]))markPlay();checkDone();}
 function checkDone(){if(st.done)return;for(const k in cellWord)if(st.ent[k]!==sol(+k))return;st.done=true;const nr=st.miss||0;st.stars=nr===0?3:nr<=3?2:1;clearInterval(timer);save();drawLevels();paint();showDone(true);}
@@ -489,7 +517,7 @@ g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.sc
 window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
 if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
 window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
-{const APPV="24";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="25";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
