@@ -71,7 +71,7 @@ body.mch:not(.inmap){--chrome:190px}
 </style>
 <header class="top">
   <div class="ttl">
-    <button id="revb" class="gb rvb" aria-label="Tekrar" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="rvn"></span></button><button id="gardenb" class="gb" aria-label="Bahçem"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="10.8" y="14" width="2.4" height="7" fill="#7a4a2a"/><circle cx="12" cy="10" r="7" fill="#4f9d3a"/><path d="M12 3 A7 7 0 0 1 12 17Z" fill="#73c254"/></svg></button><span id="streak" class="stk" hidden></span><button class="skinb" aria-label="Temayı değiştir"></button>
+    <button id="cardb" class="gb cdb" aria-label="Kelime kartları"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="7.5" y="3.5" width="11" height="15" rx="2.2" fill="#fff" stroke="currentColor" stroke-width="1.8" transform="rotate(12 13 11)"/><rect x="4.5" y="5.5" width="11" height="15" rx="2.2" fill="#fff" stroke="currentColor" stroke-width="1.8"/></svg></button><button id="revb" class="gb rvb" aria-label="Tekrar" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="rvn"></span></button><button id="gardenb" class="gb" aria-label="Bahçem"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="10.8" y="14" width="2.4" height="7" fill="#7a4a2a"/><circle cx="12" cy="10" r="7" fill="#4f9d3a"/><path d="M12 3 A7 7 0 0 1 12 17Z" fill="#73c254"/></svg></button><span id="streak" class="stk" hidden></span><button class="skinb" aria-label="Temayı değiştir"></button>
     <div class="mode" id="mode" role="group" aria-label="Oyun türü"><button data-m="ch">Bölümler</button><button data-m="day">Günün bulmacası</button></div>
     <div class="dt" id="dtw"><button id="prev" aria-label="Önceki gün">‹</button><span id="dlab"></span><button id="next" aria-label="Sonraki gün">›</button></div>
   </div>
@@ -178,6 +178,34 @@ body:not(.mch) .bk{display:none}
 .gb[hidden]{display:none!important}.rvb{background:#eef0fb;color:var(--ink)}.rvb span{position:absolute;top:-5px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:700 10.5px/17px Inter,system-ui,sans-serif;text-align:center;border:1.5px solid #fff}
 .gb{position:relative}.gb.has::after{content:"";position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#e8483b;border:2px solid #fff}
 </style>
+<style>
+.cdb{background:#fff4e0;color:var(--ink)}
+#cards{position:fixed;inset:0;z-index:31;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 18px);touch-action:none;-webkit-user-select:none;user-select:none}
+#cards[hidden]{display:none}
+.chd{width:100%;max-width:420px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chd b{font:850 20px/1 Archivo,Inter,sans-serif;font-stretch:112%}
+.chd span{color:var(--mut);font-weight:600;font-size:14px;margin-left:8px}
+.chd button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:22px;line-height:1;color:var(--ink)}
+#cdbar{width:100%;max-width:420px;height:5px;border-radius:3px;background:var(--cl);margin-top:12px;overflow:hidden}#cdbar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.cst{flex:1;width:100%;max-width:380px;display:grid;place-items:center;perspective:1000px;margin:14px 0}
+#cdk{width:min(100%,330px);aspect-ratio:3/4;position:relative;cursor:grab;will-change:transform}
+.cin{position:absolute;inset:0;transition:transform .45s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
+#cdk.flip .cin{transform:rotateY(180deg)}
+.cfa{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;text-align:center;padding:24px;border:2.5px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.cfa.fr{background:var(--cl);color:var(--clt);font:700 clamp(24px,7vw,34px)/1.2 Inter,system-ui,sans-serif}
+.cfa.bk{background:var(--bg);color:var(--ink);transform:rotateY(180deg);font:850 clamp(30px,9vw,46px)/1.1 Archivo,Inter,sans-serif;font-stretch:112%;letter-spacing:.02em}
+.cfa.bk small{display:block;font:500 16px/1.3 Inter,sans-serif;color:var(--mut);margin-top:10px;letter-spacing:0}
+#cdk .tg{position:absolute;top:18px;padding:4px 12px;border-radius:8px;font:800 15px/1.2 Inter,sans-serif;opacity:0;border:2.5px solid;z-index:2;pointer-events:none}
+#cdk .tg.y{left:16px;color:var(--ok);transform:rotate(-12deg)}#cdk .tg.n{right:16px;color:#d11a2a;transform:rotate(12deg)}
+.cbt{width:100%;max-width:420px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cbt button{min-height:54px;border-radius:14px;border:0;font-weight:700;font-size:17px}
+#cdno{background:#ffe1e1;color:#b3121f}#cdyes{background:#dff5e8;color:#0b7a43}
+#cdr{display:none;min-height:54px;width:100%;max-width:420px;border-radius:14px;border:0;background:var(--red);color:#fff;font-size:26px}
+#cards.end .cbt{display:none}#cards.end #cdr{display:block}
+</style>
+<section id="cards" hidden><div class="chd"><div><b id="cdl"></b><span id="cdn"></span></div><button id="cdx" aria-label="Kapat">×</button></div><div id="cdbar"><i></i></div>
+<div class="cst"><div id="cdk"><span class="tg y">I know</span><span class="tg n">I don't know</span><div class="cin"><div class="cfa fr" id="cdf"></div><div class="cfa bk" id="cdb"></div></div></div></div>
+<div class="cbt"><button id="cdno">I don't know</button><button id="cdyes">I know</button></div><button id="cdr" aria-label="Tekrar başla">↻</button></section>
 <section id="garden" hidden><div id="gsky" aria-hidden="true"></div><div class="gw"><div class="gh"><label class="gn"><input id="gname" maxlength="24" aria-label="Bahçenin adı" placeholder="Bahçem" autocomplete="off" autocorrect="off" spellcheck="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="#4d6340" stroke-width="2" stroke-linejoin="round"/></svg></label><button id="gx" aria-label="Kapat">×</button></div>
 <div class="gnow"><div id="gcur"></div><div class="ginfo"><b id="gtxt"></b><div class="gbar"><i id="gfill"></i></div><small id="gsub"></small></div></div>
 <div id="gtray" hidden></div><div id="gplot"></div><p id="gcount"></p><p id="gseason" class="gse"></p><h3 class="gch">Ağaç koleksiyonu</h3><div id="gcol"></div></div></section>
@@ -459,6 +487,21 @@ function revCheck(){if(!st.g)return;const rv=revGet();
     if(!full)continue;{if(!(w.w in rv))continue;if(ok){if(!st.rvc[w.w]){st.rvc[w.w]=1;rv[w.w].k=(rv[w.w].k||0)+1;if(rv[w.w].k>=2)delete rv[w.w];}}else rv[w.w].k=0;}}
   store.set("cb:rv",rv);}
 function revCredit(){const rv=revGet();for(const w of st.g.words)if(w.w in rv&&!st.rvc[w.w]){st.rvc[w.w]=1;rv[w.w].k=(rv[w.w].k||0)+1;if(rv[w.w].k>=2)delete rv[w.w];}store.set("cb:rv",rv);}
+const CDN=50;
+function cdDeck(l){const src=(l==="A1"?DICT.A1.concat(DICT.A1B,DICT.A1C):DICT[l]).filter(([w])=>w.length>=3);return src.slice().sort((a,b)=>hashStr("cd|"+a[0])-hashStr("cd|"+b[0])).slice(0,CDN);}
+let cq=[],ccur=null,cbusy=false;
+function cdKnown(){return store.get("cb:cd:"+st.lv)||[];}
+function cdStart(){const kn=new Set(cdKnown());cq=cdDeck(st.lv).filter(x=>!kn.has(x[0]));for(let i=cq.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cq[i],cq[j]]=[cq[j],cq[i]];}cdShow();}
+function cdShow(){const kn=cdKnown().length,tot=cdDeck(st.lv).length,k=$("cdk");$("cdl").textContent=st.lv;$("cdn").textContent=kn+"/"+tot;$("cdbar").firstElementChild.style.width=(kn/tot*100)+"%";
+  k.style.transition="none";k.style.transform="";k.classList.remove("flip");for(const t of k.querySelectorAll(".tg"))t.style.opacity=0;
+  ccur=cq[0]||null;$("cards").classList.toggle("end",!ccur);
+  if(ccur){$("cdf").textContent=ccur[1];$("cdb").innerHTML="<div>"+esc(ccur[0])+"<small>"+esc(ccur[1])+"</small></div>";}else{$("cdf").innerHTML='<span style="font-size:64px;color:var(--ok)">✓</span>';$("cdb").textContent="";}}
+function cdAnswer(ok){if(!ccur||cbusy)return;cbusy=true;const [w,c]=ccur;cq.shift();
+  if(ok){const kn=cdKnown();if(!kn.includes(w)){kn.push(w);store.set("cb:cd:"+st.lv,kn);}}else{const rv=revGet();rv[w]={c,k:0};store.set("cb:rv",rv);}
+  const k=$("cdk");k.style.transition="transform .25s ease-in";k.style.transform=`translateX(${ok?520:-520}px) rotate(${ok?22:-22}deg)`;setTimeout(()=>{cbusy=false;cdShow();},230);}
+function openCards(){try{if(!(history.state&&history.state.cd))history.pushState({cd:1},"");}catch(e){}$("cards").hidden=false;document.body.classList.add("incards");cdStart();}
+function hideCards(){$("cards").hidden=true;document.body.classList.remove("incards");drawStreak();}
+function closeCards(){if(history.state&&history.state.cd)history.back();else hideCards();}
 function openRev(){const rv=revGet();const ws=Object.entries(rv).sort((a,b)=>(a[1].k||0)-(b[1].k||0)).slice(0,30).map(([w,o])=>[w,o.c]);if(!ws.length)return;REVW=ws;
   try{history.pushState({ch:"rv"},"");}catch(e){}st.mode="rv";st.rvs=Date.now()%1000000;document.body.classList.remove("inmap");load();window.scrollTo(0,0);}
 function dnum(s){const [a,b,c]=s.split("-").map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5);}
@@ -589,7 +632,14 @@ $("gtray").addEventListener("pointercancel",end);
 $("gplot").addEventListener("click",e=>{if(!selT||!pending())return;const rc=cellAt(e.clientX,e.clientY);if(rc&&isFree(rc)){const t=selT;selT=null;plantAt(rc,t);}});}
 $("back").onclick=()=>window.goBack();$("gardenb").onclick=openGarden;$("gx").onclick=closeGarden;$("gname").addEventListener("input",e=>store.set("cb:gname",e.target.value.slice(0,24)));$("gname").addEventListener("blur",e=>{const v=e.target.value.trim();e.target.value=v;store.set("cb:gname",v);});$("gname").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur();});
 $("bchk").onclick=()=>{let wrong=0;for(const k in st.ent){if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;delete st.gd[k];wrong++;}else{st.gd[k]=1;delete st.bad[k];}}revCheck();save();paint();fk();};
-$("revb").onclick=openRev;
+$("revb").onclick=openRev;$("cardb").onclick=openCards;$("cdx").onclick=closeCards;$("cdyes").onclick=()=>cdAnswer(true);$("cdno").onclick=()=>cdAnswer(false);
+$("cdr").onclick=()=>{if(cdKnown().length>=cdDeck(st.lv).length)store.set("cb:cd:"+st.lv,[]);cdStart();};
+window.addEventListener("popstate",()=>{if(!$("cards").hidden)hideCards();});
+{const k=$("cdk");let d=null;
+k.addEventListener("pointerdown",e=>{if(!ccur||cbusy)return;d={x:e.clientX,y:e.clientY,dx:0};try{k.setPointerCapture(e.pointerId);}catch(_){}k.style.transition="none";});
+k.addEventListener("pointermove",e=>{if(!d)return;d.dx=e.clientX-d.x;const dy=(e.clientY-d.y)*0.2;k.style.transform=`translate(${d.dx}px,${dy}px) rotate(${d.dx/18}deg)`;const [y,n]=k.querySelectorAll(".tg");y.style.opacity=Math.max(0,Math.min(1,d.dx/90));n.style.opacity=Math.max(0,Math.min(1,-d.dx/90));});
+const up=()=>{if(!d)return;const dx=d.dx;d=null;if(Math.abs(dx)>90)return cdAnswer(dx>0);if(Math.abs(dx)<6)k.classList.toggle("flip");k.style.transition="transform .2s";k.style.transform="";for(const t of k.querySelectorAll(".tg"))t.style.opacity=0;};
+k.addEventListener("pointerup",up);k.addEventListener("pointercancel",up);}
 window.addEventListener("pagehide",save);
 {let sx=0,sy=0,dx=0,on=false,t0=0;const ing=()=>document.body.classList.contains("ingarden");const els=()=>ing()?[$("garden")]:[document.querySelector(".play"),document.querySelector(".bar")];
 const set=(x,an)=>{for(const e of els()){e.style.transition=an?"transform .22s ease-out":"none";e.style.transform=x?"translateX("+x+"px)":"";}};
@@ -609,7 +659,7 @@ g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.sc
 window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
 if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
 window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
-{const APPV="38";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="39";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
