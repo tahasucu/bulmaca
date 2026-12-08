@@ -71,7 +71,7 @@ body.mch:not(.inmap){--chrome:190px}
 </style>
 <header class="top">
   <div class="ttl">
-    <button id="gardenb" class="gb" aria-label="Bahçem"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="10.8" y="14" width="2.4" height="7" fill="#7a4a2a"/><circle cx="12" cy="10" r="7" fill="#4f9d3a"/><path d="M12 3 A7 7 0 0 1 12 17Z" fill="#73c254"/></svg></button><span id="streak" class="stk" hidden></span><button class="skinb" aria-label="Temayı değiştir"></button>
+    <button id="revb" class="gb rvb" aria-label="Tekrar" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="rvn"></span></button><button id="gardenb" class="gb" aria-label="Bahçem"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="10.8" y="14" width="2.4" height="7" fill="#7a4a2a"/><circle cx="12" cy="10" r="7" fill="#4f9d3a"/><path d="M12 3 A7 7 0 0 1 12 17Z" fill="#73c254"/></svg></button><span id="streak" class="stk" hidden></span><button class="skinb" aria-label="Temayı değiştir"></button>
     <div class="mode" id="mode" role="group" aria-label="Oyun türü"><button data-m="ch">Bölümler</button><button data-m="day">Günün bulmacası</button></div>
     <div class="dt" id="dtw"><button id="prev" aria-label="Önceki gün">‹</button><span id="dlab"></span><button id="next" aria-label="Sonraki gün">›</button></div>
   </div>
@@ -175,6 +175,7 @@ body:not(.mch) .bk{display:none}
 #ghost svg{width:100%;height:100%}
 .pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.gb[hidden]{display:none!important}.rvb{background:#eef0fb;color:var(--ink)}.rvb span{position:absolute;top:-5px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:700 10.5px/17px Inter,system-ui,sans-serif;text-align:center;border:1.5px solid #fff}
 .gb{position:relative}.gb.has::after{content:"";position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#e8483b;border:2px solid #fff}
 </style>
 <section id="garden" hidden><div id="gsky" aria-hidden="true"></div><div class="gw"><div class="gh"><label class="gn"><input id="gname" maxlength="24" aria-label="Bahçenin adı" placeholder="Bahçem" autocomplete="off" autocorrect="off" spellcheck="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="#4d6340" stroke-width="2" stroke-linejoin="round"/></svg></label><button id="gx" aria-label="Kapat">×</button></div>
@@ -323,23 +324,24 @@ function buildOnce(pool,rnd){
   for(let r=0;r<GH;r++)for(let c=0;c<GW;c++)if(L[r][c]===null&&!clue.has(K(r,c)))empt++;
   return {L,clue,words,empt,cross};
 }
-let TWOMAX=4,FB2=true,NOTWO=false,HARDMAX=1,WINDIV=8,FAV=9,P2=6,P3=1,LB=1;
+let REVW=[];let TWOMAX=4,FB2=true,NOTWO=false,HARDMAX=1,WINDIV=8,FAV=9,P2=6,P3=1,LB=1;
 function generate(level,key,attempts){
   const li=LEVELS.indexOf(level),pool=[];const n0=parseInt(String(key).replace(/\D/g,""))||hashStr(String(key))%50;
-  const ext=level==="A1"&&n0>50&&n0<=100,ext3=level==="A1"&&n0>100,OL=ext?"A1B":ext3?"A1C":level,n=ext?n0-50:ext3?n0-100:n0;
-  const own=DICT[OL].slice().sort((a,b)=>hashStr(a[0]+"#"+level)-hashStr(b[0]+"#"+level));const L=own.length;const NO2=NOTWO;
-  const win=Math.max(20,Math.round(L/(li>=4||ext3?20:WINDIV))),step=win;
+  const RV=level==="RV",ext=level==="A1"&&n0>50&&n0<=100,ext3=level==="A1"&&n0>100,OL=RV?"RV":ext?"A1B":ext3?"A1C":level,n=ext?n0-50:ext3?n0-100:n0;
+  const own=(RV?REVW:DICT[OL]).slice().sort((a,b)=>hashStr(a[0]+"#"+level)-hashStr(b[0]+"#"+level));const L=own.length;const NO2=NOTWO;
+  const win=RV?L:Math.max(20,Math.round(L/(li>=4||ext3?20:WINDIV))),step=win;
   const ban=w=>!ext&&BANK&&w.length<=3&&hashStr(w+"~"+level+"~"+n)%BANK===0;
   const jit=w=>(!ext&&w.length<=3)?(hashStr(w+"|"+level+"|"+n)%3)*JIT:0;
   const lb=w=>w.length===2?-P2:w.length===3?-P3:(w.length>=4&&w.length<=7?LB:0)-(w.length>=8?4:0);
   own.forEach(([w,c],idx)=>{if(NO2&&w.length===2)return;if(ban(w))return;const d=((idx-n*step)%L+L)%L;const fav=d<win;pool.push({w,c,lv:level,b:(fav?FAV:0)+lb(w)-(ext&&w.length<=3?(hashStr(w+"|"+n)%3)*1.5:0)-jit(w)});});
+  if(RV)for(const l of ["A1","A1B","A1C","A2"])DICT[l].forEach(([w,c])=>{if(w.length<=5&&!ban(w)&&!REVW.some(x=>x[0]===w))pool.push({w,c,lv:l,b:-2+lb(w)-jit(w)});});
   if(ext3){DICT.A1.forEach(([w,c])=>{if(w.length<=3&&!ban(w))pool.push({w,c,lv:"A1",b:-2+lb(w)-jit(w)});});DICT.A1B.forEach(([w,c])=>{if(w.length<=3&&!ban(w))pool.push({w,c,lv:"A1",b:-3+lb(w)-jit(w)});});}
   if(ext)DICT.A1.forEach(([w,c])=>{if(w.length===2)pool.push({w,c,lv:"A1",b:-2+lb(w)});});
   for(let i=0;i<li;i++)DICT[LEVELS[i]].forEach(([w,c])=>{if(NO2&&w.length===2)return;if(ban(w))return;if(w.length<=3||(i===li-1&&w.length<=5))pool.push({w,c,lv:LEVELS[i],b:(i===li-1?-1:-3)+lb(w)-jit(w)});});
-  if(li<3)DICT[LEVELS[li+1]].forEach(([w,c])=>{if(ban(w)||(ext&&NEW5.has(w)))return;if(w.length>=3&&w.length<=7)pool.push({w,c,lv:LEVELS[li+1],b:-1+lb(w)-jit(w),h:1});});
+  if(li>=0&&li<3)DICT[LEVELS[li+1]].forEach(([w,c])=>{if(ban(w)||(ext&&NEW5.has(w)))return;if(w.length>=3&&w.length<=7)pool.push({w,c,lv:LEVELS[li+1],b:-1+lb(w)-jit(w),h:1});});
   HARDMAX=li<=1?(n<=15?1:n<=35?2:3):(n<=25?1:2);
   const rnd=mulberry(hashStr(level+"|"+key));
-  const ownSet=new Set(DICT[OL].map(x=>x[0]));
+  const ownSet=new Set((RV?REVW:DICT[OL]).map(x=>x[0]));
   let best=null;
   for(let a=0;a<(attempts||25);a++){
     const g=buildOnce(pool,rnd);
@@ -360,13 +362,13 @@ const NCH=50,GV=5,gvOf=()=>st.lv==="A1"&&st.mode==="ch"&&st.ch>50?4:GV,NCHL={A1:
 const st={mode:"ch",ch:1,key:null,lv:"A1",date:today,g:null,ent:{},rev:{},bad:{},sel:null,dir:"A",sec:0,done:false};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 try{const p=store.get("cb:lv");if(p&&LEVELS.includes(p))st.lv=p;}catch(e){}
-const pkey=()=>st.mode==="ch"?"ch"+st.ch:st.date;
+const pkey=()=>st.mode==="ch"?"ch"+st.ch:st.mode==="rv"?"rv"+st.rvs:st.date;
 const rec=(l,k)=>store.get("cb:"+l+":"+k);
 const doneCount=l=>{let n=0;for(let i=1;i<=nch(l);i++){if(rec(l,"ch"+i)?.done)n++;}return n;};
 let cellWord={},timer=null;
 
 function drawLevels(){
-  document.body.classList.toggle("mch",st.mode==="ch");
+  document.body.classList.toggle("mch",st.mode==="ch"||st.mode==="rv");
   for(const b of $("mode").children)b.setAttribute("aria-pressed",b.dataset.m===st.mode);
   $("lv").innerHTML=LEVELS.map(l=>{const s=rec(l,st.date);const badge=st.mode==="ch"?`<span class="pg">${doneCount(l)}/${nch(l)}</span>`:`<small>${NAMES[l]}</small>`;return `<button data-l="${l}" aria-pressed="${l===st.lv}"><b class="${st.mode==="day"&&s&&s.done?"dn":""}">${l}</b>${badge}</button>`}).join("");
 }
@@ -375,7 +377,7 @@ function shift(n){const [y,m,d]=st.date.split("-").map(Number);const x=new Date(
 
 function stars(s){return !s||!s.done?0:s.st||1;}
 function showMap(){
-  drawStreak();save();clearInterval(timer);st.g=null;st.key=null;drawLevels();document.body.classList.add("inmap");
+  save();if(st.mode==="rv")st.mode="ch";drawStreak();clearInterval(timer);st.g=null;st.key=null;drawLevels();document.body.classList.add("inmap");
   const dn=doneCount(st.lv);let tot=0;let h="";
   for(let i=1;i<=nch(st.lv);i++){const s=rec(st.lv,"ch"+i),sv=stars(s);tot+=sv;const open=true;
     h+=`<button data-n="${i}" class="${sv?"dn":""}" ${open?"":"disabled"} aria-label="Bölüm ${i}${sv?", tamamlandı":open?"":", kilitli"}"><b>${i}</b><i>${sv?"✓":""}</i></button>`;}
@@ -384,12 +386,12 @@ function showMap(){
 function openCh(n){try{if(!(history.state&&history.state.ch))history.pushState({ch:n},"");}catch(e){}st.mode="ch";st.ch=n;document.body.classList.remove("inmap");load();window.scrollTo(0,0);}
 function load(){
   save();clearInterval(timer);st.g=null;st.key=null;dlabel();drawLevels();document.body.classList.remove("inmap");
-  $("mlv").textContent=st.mode==="ch"?st.lv+" · Bölüm "+st.ch:st.lv+" · Günün bulmacası";
+  $("mlv").textContent=st.mode==="rv"?"↻":st.mode==="ch"?st.lv+" · Bölüm "+st.ch:st.lv+" · Günün bulmacası";
   $("busy").hidden=false;$("done").className="";
   setTimeout(()=>{
     const key=pkey();if(document.body.classList.contains("inmap"))return;
-    st.g=generate(st.lv,key,25);st.key=key;
-    const s=rec(st.lv,key)||{};
+    st.g=generate(st.mode==="rv"?"RV":st.lv,key,25);st.key=key;st.rvc={};
+    const s=st.mode==="rv"?{}:rec(st.lv,key)||{};
     const okv=s.gv===gvOf();st.ent=okv&&s.e||{};st.rev=okv&&s.r||{};st.bad={};st.gd={};st.sec=s.t||0;st.wasDone=!!s.done;st.done=okv&&!!s.done;st.stars=s.st||0;st.miss=s.m||0;
     index();render();
     const w0=st.g.words.filter(w=>w.d==="A")[0]||st.g.words[0];st.sel=null;selectWord(w0,false);
@@ -449,10 +451,20 @@ function nextEmptyWord(){const ws=st.g.words;const order=[...ws.filter(x=>x.d===
   for(let n=1;n<=order.length;n++){const x=order[(cur+n)%order.length];if(cells(x).some(k=>!st.ent[k])){st.dir=x.d;st.sel=cells(x).find(k=>!st.ent[k]);return;}}}
 function back(){if(st.done||st.sel==null)return;const k=st.sel;if(st.ent[k]&&!st.rev[k]){delete st.ent[k];delete st.bad[k];delete st.gd[k];}else{step(-1);if(!st.rev[st.sel]){delete st.ent[st.sel];delete st.bad[st.sel];delete st.gd[st.sel];}}after();}
 function sol(k){const r=Math.floor(k/GW),c=k%GW;return st.g.L[r][c];}
+function revGet(){return store.get("cb:rv")||{};}
+function drawRevBtn(){const b=$("revb");if(!b)return;const n=Object.keys(revGet()).length;b.hidden=!n;$("rvn").textContent=n>99?"99+":n;}
+function revCheck(){if(!st.g)return;const rv=revGet();
+  for(const w of st.g.words){const cs=cells(w);const bad=cs.some((k,i)=>st.ent[k]&&st.ent[k]!==w.w[i]),full=cs.every(k=>st.ent[k]),ok=full&&!bad;
+    if(st.mode!=="rv"){if(bad&&full&&w.w.length>=3)rv[w.w]={c:w.t,k:0};continue;}
+    if(!full)continue;{if(!(w.w in rv))continue;if(ok){if(!st.rvc[w.w]){st.rvc[w.w]=1;rv[w.w].k=(rv[w.w].k||0)+1;if(rv[w.w].k>=2)delete rv[w.w];}}else rv[w.w].k=0;}}
+  store.set("cb:rv",rv);}
+function revCredit(){const rv=revGet();for(const w of st.g.words)if(w.w in rv&&!st.rvc[w.w]){st.rvc[w.w]=1;rv[w.w].k=(rv[w.w].k||0)+1;if(rv[w.w].k>=2)delete rv[w.w];}store.set("cb:rv",rv);}
+function openRev(){const rv=revGet();const ws=Object.entries(rv).sort((a,b)=>(a[1].k||0)-(b[1].k||0)).slice(0,30).map(([w,o])=>[w,o.c]);if(!ws.length)return;REVW=ws;
+  try{history.pushState({ch:"rv"},"");}catch(e){}st.mode="rv";st.rvs=Date.now()%1000000;document.body.classList.remove("inmap");load();window.scrollTo(0,0);}
 function streakNow(){const s=store.get("cb:streak")||{},t=ld(new Date()),y=ld(new Date(Date.now()-864e5));return (s.last===t||s.last===y)?(s.n||0):0;}
 function markPlay(){const s=store.get("cb:streak")||{},t=ld(new Date());if(s.last===t)return;const y=ld(new Date(Date.now()-864e5));store.set("cb:streak",{last:t,n:s.last===y?(s.n||0)+1:1});drawStreak();}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)drawStreak();});
-function drawStreak(){drawGardenBtn();const n=streakNow(),e=$("streak");if(!e)return;e.hidden=!n;e.textContent="🔥 "+n;e.setAttribute("aria-label",n+" gün seri");}
+function drawStreak(){drawGardenBtn();drawRevBtn();const n=streakNow(),e=$("streak");if(!e)return;e.hidden=!n;e.textContent="🔥 "+n;e.setAttribute("aria-label",n+" gün seri");}
 const TREES=["pine","oak","autumn","cherry","cypress"];
 const SPECIALS=[{t:"palm",name:"Palmiye",lv:"A2",need:20},{t:"sakura",name:"Sakura",lv:"B1",need:25},{t:"gold",name:"Altın ağaç",lv:"B2",need:40}];
 const TNAMES={pine:"Çam",oak:"Meşe",autumn:"Sonbahar",cherry:"Kiraz",cypress:"Servi"};
@@ -462,7 +474,7 @@ function moonSVG(W){if(!isNight())return "";const x=W-34,y=26,r=11;return `<defs
 function fireflies(W,H,k){if(!isNight()||season()==="winter")return "";const rg=mulberry(77+k);let o='<defs><radialGradient id="ffg"><stop offset="0" stop-color="#fff07a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd94a" stop-opacity="0"/></radialGradient></defs>';for(let i=0;i<k;i++){const x=(rg()*W).toFixed(1),y=(H*0.25+rg()*H*0.6).toFixed(1),dx=((rg()-0.5)*30).toFixed(1),dy=((rg()-0.5)*22).toFixed(1),d=(3+rg()*4).toFixed(1),b=(-rg()*6).toFixed(1);o+=`<g transform="translate(${x} ${y})"><circle r="8" fill="url(#ffg)"><animate attributeName="opacity" values="0;1;0" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;${dx} ${dy};0 0" dur="${(+d*2).toFixed(1)}s" begin="${b}s" repeatCount="indefinite"/></circle><circle r="2" fill="#fff38a"><animate attributeName="opacity" values="0;1;0" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;${dx} ${dy};0 0" dur="${(+d*2).toFixed(1)}s" begin="${b}s" repeatCount="indefinite"/></circle></g>`;}return o;}
 function season(){const m=new Date().getMonth();return m===11||m<2?"winter":m<5?"spring":m<8?"summer":"autumn";}
 const SEASON={winter:{bg:"#e4edf4",g:["#eef4f8","#e2ebf1"],edge:"#c9d6df",name:"❄️ Kış"},spring:{bg:"#f3f9ea",g:["#9ad45a","#8cca4b"],edge:"#74b23c",name:"🌸 İlkbahar"},summer:{bg:"#f2f8ec",g:["#93cc4c","#86c043"],edge:"#6fa83a",name:"☀️ Yaz"},autumn:{bg:"#f8f2e3",g:["#c2c454","#b4b746"],edge:"#9a9d39",name:"🍂 Sonbahar"}};
-function totalDone(){let n=0;for(const l of LEVELS)for(let i=1;i<=nch(l);i++){const r=rec(l,"ch"+i);if(r&&r.done)n++;}return n;}
+function totalDone(){let n=store.get("cb:rvn")||0;for(const l of LEVELS)for(let i=1;i<=nch(l);i++){const r=rec(l,"ch"+i);if(r&&r.done)n++;}return n;}
 function checkUnlocks(){const u=store.get("cb:unl")||{},grown=Math.floor(totalDone()/10),nw=[];for(const s of SPECIALS)if(!(s.t in u)&&doneCount(s.lv)>=s.need){u[s.t]=grown;nw.push(s);}if(nw.length)store.set("cb:unl",u);return nw;}
 function treeType(i){const u=store.get("cb:unl")||{},h=hashStr("t"+i),av=SPECIALS.filter(s=>(s.t in u)&&i>=u[s.t]).map(s=>s.t);if(av.length&&hashStr("s"+i)%3===0)return av[hashStr("q"+i)%av.length];return TREES[h%TREES.length];}
 function treeSVG(t,x,y,s,snow){const f=v=>(+v).toFixed(1);let o=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(8*s)}" ry="${f(3.2*s)}" fill="rgba(40,60,20,.22)"/>`;
@@ -517,15 +529,15 @@ function closeGarden(){if(history.state&&history.state.g)history.back();else hid
 function waterMsg(){const nw=checkUnlocks(),w=totalDone(),p=w%10;return (p===0?'<br><span class="wm">🌱 Fidan hakkı kazandın!</span>':'<br><span class="wm">💧 Ağacını suladın · '+p+'/10</span>')+nw.map(s=>'<br><span class="wm">🎉 Yeni ağaç türü açıldı: '+s.name+'!</span>').join("");}
 
 function after(){paint();save();const w=curWord();if(w&&cells(w).every((k,i)=>st.ent[k]===w.w[i]))markPlay();checkDone();}
-function checkDone(){if(st.done)return;for(const k in cellWord)if(st.ent[k]!==sol(+k))return;st.done=true;const nr=st.miss||0;st.stars=nr===0?3:nr<=3?2:1;clearInterval(timer);save();drawLevels();paint();showDone(true);}
+function checkDone(){if(st.done)return;for(const k in cellWord)if(st.ent[k]!==sol(+k))return;st.done=true;if(st.mode==="rv"){revCredit();store.set("cb:rvn",(store.get("cb:rvn")||0)+1);}const nr=st.miss||0;st.stars=nr===0?3:nr<=3?2:1;clearInterval(timer);save();drawLevels();paint();showDone(true);}
 function showDone(fresh){const m=Math.floor(st.sec/60),s=st.sec%60,nr=st.miss||0;
   const sv=st.stars||(nr===0?3:nr<=3?2:1);
-  const msg=(st.mode==="ch"?`✓ Bölüm ${st.ch} bitti! · `:"Tebrikler! ")+(nr?`${nr} yanlış harf`:"hatasız!");
-  $("done").innerHTML=esc(msg)+(fresh&&st.mode==="ch"&&!st.wasDone?waterMsg():"")+(st.mode==="ch"&&st.ch<nch(st.lv)?'<br><button id="nxt">Sonraki bölüm ›</button>':"");$("done").className="on";
+  const msg=(st.mode==="rv"?"↻ ✓ · ":st.mode==="ch"?`✓ Bölüm ${st.ch} bitti! · `:"Tebrikler! ")+(nr?`${nr} yanlış harf`:"hatasız!");
+  $("done").innerHTML=esc(msg)+(fresh&&((st.mode==="ch"&&!st.wasDone)||st.mode==="rv")?waterMsg():"")+(st.mode==="ch"&&st.ch<nch(st.lv)?'<br><button id="nxt">Sonraki bölüm ›</button>':"");$("done").className="on";
   const nb=$("nxt");if(nb)nb.onclick=()=>openCh(st.ch+1);}
 function startTimer(){tick();timer=setInterval(()=>{if(document.hidden)return;st.sec++;tick();if(st.sec%10===0)save();},1000);}
 function tick(){$("tm").textContent=Math.floor(st.sec/60)+":"+String(st.sec%60).padStart(2,"0");}
-function save(){if(!st.g||!st.key)return;store.set("cb:"+st.lv+":"+st.key,{e:st.ent,r:st.rev,t:st.sec,done:st.done||!!st.wasDone,st:st.stars||0,m:st.miss||0,gv:gvOf()});}
+function save(){if(!st.g||!st.key||st.mode==="rv")return;store.set("cb:"+st.lv+":"+st.key,{e:st.ent,r:st.rev,t:st.sec,done:st.done||!!st.wasDone,st:st.stars||0,m:st.miss||0,gv:gvOf()});}
 function norm(ch){ch=ch.toLocaleUpperCase("en");const m={"İ":"I","I":"I","Ş":"S","Ğ":"G","Ü":"U","Ö":"O","Ç":"C"};ch=m[ch]||ch;if(ch==="ı".toUpperCase())ch="I";return /^[A-Z]$/.test(ch)?ch:null;}
 
 let dEl=null;$("grid").addEventListener("pointerdown",e=>{dEl=e.target.closest(".c");});$("grid").addEventListener("click",e=>{const el=dEl||e.target.closest(".c");dEl=null;if(!el)return;
@@ -557,7 +569,8 @@ $("gtray").addEventListener("pointerup",e=>{if(!drag||e.pointerId!==drag.id)retu
 $("gtray").addEventListener("pointercancel",end);
 $("gplot").addEventListener("click",e=>{if(!selT||!pending())return;const rc=cellAt(e.clientX,e.clientY);if(rc&&isFree(rc)){const t=selT;selT=null;plantAt(rc,t);}});}
 $("back").onclick=()=>window.goBack();$("gardenb").onclick=openGarden;$("gx").onclick=closeGarden;$("gname").addEventListener("input",e=>store.set("cb:gname",e.target.value.slice(0,24)));$("gname").addEventListener("blur",e=>{const v=e.target.value.trim();e.target.value=v;store.set("cb:gname",v);});$("gname").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur();});
-$("bchk").onclick=()=>{let wrong=0;for(const k in st.ent){if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;delete st.gd[k];wrong++;}else{st.gd[k]=1;delete st.bad[k];}}save();paint();fk();};
+$("bchk").onclick=()=>{let wrong=0;for(const k in st.ent){if(st.ent[k]!==sol(+k)){if(!st.bad[k])st.miss=(st.miss||0)+1;st.bad[k]=1;delete st.gd[k];wrong++;}else{st.gd[k]=1;delete st.bad[k];}}revCheck();save();paint();fk();};
+$("revb").onclick=openRev;
 window.addEventListener("pagehide",save);
 {let sx=0,sy=0,dx=0,on=false,t0=0;const ing=()=>document.body.classList.contains("ingarden");const els=()=>ing()?[$("garden")]:[document.querySelector(".play"),document.querySelector(".bar")];
 const set=(x,an)=>{for(const e of els()){e.style.transition=an?"transform .22s ease-out":"none";e.style.transform=x?"translateX("+x+"px)":"";}};
@@ -577,7 +590,7 @@ g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.sc
 window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
 if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
 window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
-{const APPV="35";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="36";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
