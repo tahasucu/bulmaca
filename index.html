@@ -72,11 +72,11 @@ body.mch:not(.inmap){--chrome:190px}
 <header class="top">
   <div class="ttl">
     <button id="cardb" class="gb cdb" aria-label="Kelime kartları"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="7.5" y="3.5" width="11" height="15" rx="2.2" fill="#fff" stroke="currentColor" stroke-width="1.8" transform="rotate(12 13 11)"/><rect x="4.5" y="5.5" width="11" height="15" rx="2.2" fill="#fff" stroke="currentColor" stroke-width="1.8"/></svg></button><button id="revb" class="gb rvb" aria-label="Tekrar" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="rvn"></span></button><button id="gardenb" class="gb" aria-label="Bahçem"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="10.8" y="14" width="2.4" height="7" fill="#7a4a2a"/><circle cx="12" cy="10" r="7" fill="#4f9d3a"/><path d="M12 3 A7 7 0 0 1 12 17Z" fill="#73c254"/></svg></button><span id="streak" class="stk" hidden></span><button class="skinb" aria-label="Temayı değiştir"></button>
-    <div class="mode" id="mode" role="group" aria-label="Oyun türü"><button data-m="ch">Bölümler</button><button data-m="day">Günün bulmacası</button></div>
+    <div class="mode" id="mode" role="group" aria-label="Oyun türü"><button data-m="ch">Chapters</button><button data-m="day">Daily puzzle</button></div>
     <div class="dt" id="dtw"><button id="prev" aria-label="Önceki gün">‹</button><span id="dlab"></span><button id="next" aria-label="Sonraki gün">›</button></div>
   </div>
   <div class="lv" id="lv" role="group" aria-label="Seviye"></div>
-  <div id="inst"><span>Tam ekran oynamak için: <b>Paylaş</b> düğmesine dokun → <b>Ana Ekrana Ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.</span><button id="instx" aria-label="Kapat">×</button></div>
+  <div id="inst"><span>For full screen: tap <b>Share</b> → <b>Add to Home Screen</b>, then open the game from the home screen icon.</span><button id="instx" aria-label="Kapat">×</button></div>
 </header>
 
 <style>
@@ -206,15 +206,15 @@ body:not(.mch) .bk{display:none}
 <section id="cards" hidden><div class="chd"><div><b id="cdl"></b><span id="cdn"></span></div><button id="cdx" aria-label="Kapat">×</button></div><div id="cdbar"><i></i></div>
 <div class="cst"><div id="cdk"><span class="tg y">I know</span><span class="tg n">I don't know</span><div class="cin"><div class="cfa fr" id="cdf"></div><div class="cfa bk" id="cdb"></div></div></div></div>
 <div class="cbt"><button id="cdno">I don't know</button><button id="cdyes">I know</button></div><button id="cdr" aria-label="Tekrar başla">↻</button></section>
-<section id="garden" hidden><div id="gsky" aria-hidden="true"></div><div class="gw"><div class="gh"><label class="gn"><input id="gname" maxlength="24" aria-label="Bahçenin adı" placeholder="Bahçem" autocomplete="off" autocorrect="off" spellcheck="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="#4d6340" stroke-width="2" stroke-linejoin="round"/></svg></label><button id="gx" aria-label="Kapat">×</button></div>
+<section id="garden" hidden><div id="gsky" aria-hidden="true"></div><div class="gw"><div class="gh"><label class="gn"><input id="gname" maxlength="24" aria-label="Bahçenin adı" placeholder="My garden" autocomplete="off" autocorrect="off" spellcheck="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="#4d6340" stroke-width="2" stroke-linejoin="round"/></svg></label><button id="gx" aria-label="Kapat">×</button></div>
 <div class="gnow"><div id="gcur"></div><div class="ginfo"><b id="gtxt"></b><div class="gbar"><i id="gfill"></i></div><small id="gsub"></small></div></div>
-<div id="gtray" hidden></div><div id="gplot"></div><p id="gcount"></p><p id="gseason" class="gse"></p><h3 class="gch">Ağaç koleksiyonu</h3><div id="gcol"></div></div></section>
+<div id="gtray" hidden></div><div id="gplot"></div><p id="gcount"></p><p id="gseason" class="gse"></p><h3 class="gch">Tree collection</h3><div id="gcol"></div></div></section>
 <section id="map"><div class="mh"><h2 id="mt"></h2><span id="ms"></span></div><div id="mgrid"></div></section>
 <main class="play">
-  <div class="meta"><span><button class="bk" id="back">‹ Bölümler</button> <span class="num" id="mlv">A1</span> · <span id="mcount"></span></span><button class="skinb" aria-label="Temayı değiştir"></button><span hidden style="display:none">Süre <span class="num" id="tm">0:00</span></span></div>
+  <div class="meta"><span><button class="bk" id="back">‹ Chapters</button> <span class="num" id="mlv">A1</span> · <span id="mcount"></span></span><button class="skinb" aria-label="Temayı değiştir"></button><span hidden style="display:none">Süre <span class="num" id="tm">0:00</span></span></div>
   <div class="wrap">
     <div id="grid" aria-label="Bulmaca ızgarası"></div>
-    <div id="busy">Bulmaca hazırlanıyor…</div>
+    <div id="busy">Loading…</div>
   </div>
 </main>
 
@@ -233,8 +233,8 @@ body:not(.mch) .bk{display:none}
 @keyframes pop{from{transform:scale(.92);opacity:0}}
 </style>
 <div class="bar"><input id="ki" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Harf gir"><div>
-  <div class="cl"><button id="cp" aria-label="Önceki kelime">‹</button><div id="ctext" aria-live="polite">Bir kareye dokun</div><button id="cn" aria-label="Sonraki kelime">›</button></div>
-  <div class="act"><button id="bchk" class="p">Kontrol et</button></div>
+  <div class="cl"><button id="cp" aria-label="Önceki kelime">‹</button><div id="ctext" aria-live="polite">Tap a square</div><button id="cn" aria-label="Sonraki kelime">›</button></div>
+  <div class="act"><button id="bchk" class="p">Check</button></div>
   <div id="done" role="status"></div>
 </div></div>
 
@@ -383,7 +383,7 @@ function generate(level,key,attempts){
 {
 const $=id=>document.getElementById(id);
 const NAMES={A1:"Beginner",A2:"Elementary",B1:"Intermediate",B2:"Upper Intermediate",C1:"Advanced",C2:"Proficiency"};
-const MON=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const ld=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=ld(new Date());
 const NCH=50,GV=5,gvOf=()=>st.lv==="A1"&&st.mode==="ch"&&st.ch>50?4:GV,NCHL={A1:150,C1:20,C2:20};const nch=l=>NCHL[l]||NCH;
@@ -400,7 +400,7 @@ function drawLevels(){
   for(const b of $("mode").children)b.setAttribute("aria-pressed",b.dataset.m===st.mode);
   $("lv").innerHTML=LEVELS.map(l=>{const s=rec(l,st.date);const badge=st.mode==="ch"?`<span class="pg">${doneCount(l)}/${nch(l)}</span>`:`<small>${NAMES[l]}</small>`;return `<button data-l="${l}" aria-pressed="${l===st.lv}"><b class="${st.mode==="day"&&s&&s.done?"dn":""}">${l}</b>${badge}</button>`}).join("");
 }
-function dlabel(){const [y,m,d]=st.date.split("-").map(Number);$("dlab").textContent=(st.date===today?"Bugün · ":"")+d+" "+MON[m-1];$("next").disabled=st.date>=today;}
+function dlabel(){const [y,m,d]=st.date.split("-").map(Number);$("dlab").textContent=(st.date===today?"Today · ":"")+d+" "+MON[m-1];$("next").disabled=st.date>=today;}
 function shift(n){const [y,m,d]=st.date.split("-").map(Number);const x=new Date(y,m-1,d+n);const s=ld(x);if(s>today)return;st.date=s;load();}
 
 function stars(s){return !s||!s.done?0:s.st||1;}
@@ -414,7 +414,7 @@ function showMap(){
 function openCh(n){try{if(!(history.state&&history.state.ch))history.pushState({ch:n},"");}catch(e){}st.mode="ch";st.ch=n;document.body.classList.remove("inmap");load();window.scrollTo(0,0);}
 function load(){
   save();clearInterval(timer);st.g=null;st.key=null;dlabel();drawLevels();document.body.classList.remove("inmap");
-  $("mlv").textContent=st.mode==="rv"?"↻":st.mode==="ch"?st.lv+" · Bölüm "+st.ch:st.lv+" · Günün bulmacası";
+  $("mlv").textContent=st.mode==="rv"?"↻":st.mode==="ch"?st.lv+" · Chapter "+st.ch:st.lv+" · Daily puzzle";
   $("busy").hidden=false;$("done").className="";
   setTimeout(()=>{
     const key=pkey();if(document.body.classList.contains("inmap"))return;
@@ -430,7 +430,7 @@ function load(){
 function index(){
   cellWord={};
   st.g.words.forEach((w,i)=>{for(let k=0;k<w.w.length;k++){const r=w.d==="A"?w.r:w.r+k,c=w.d==="A"?w.c+k:w.c;const key=r*GW+c;(cellWord[key]=cellWord[key]||{})[w.d]=i;}});
-  const a=st.g.words.filter(w=>w.d==="A").length;$("mcount").textContent=st.g.words.length+" kelime";
+  const a=st.g.words.filter(w=>w.d==="A").length;$("mcount").textContent=st.g.words.length+" words";
 }
 const SV={r:'<svg class="ar r" viewBox="0 0 10 10"><path d="M0 1 L7 5 L0 9z" fill="currentColor"/></svg>',
 d:'<svg class="ar d" viewBox="0 0 10 10"><path d="M1 0 L5 7 L9 0z" fill="currentColor"/></svg>',
@@ -464,7 +464,7 @@ function paint(){
     el.className="c l"+(k===st.sel?" s":ws.has(k)?" w":"")+(st.bad[k]?" bad":"")+(st.gd&&st.gd[k]?" good":"")+(st.rev[k]?" rev":"")+(st.done&&st.ent[k]?" good":"");}
   for(const sp of $("grid").querySelectorAll(".c.q span")){const k=+sp.parentNode.dataset.k;sp.classList.toggle("on",!!w&&w.cr*GW+w.cc===k&&w.slot===sp.dataset.s);}
   for(const el of document.querySelectorAll(".list li")){const x=st.g.words[+el.dataset.i];el.classList.toggle("on",x===w);el.classList.toggle("ok",cells(x).every((k,i)=>st.ent[k]===x.w[i]));}
-  if(w){$("ctext").className="";$("ctext").innerHTML=`${esc(w.t)}<small>${w.d==="A"?"Soldan sağa":"Yukarıdan aşağı"} · ${w.w.length} harf</small>`;}
+  if(w){$("ctext").className="";$("ctext").innerHTML=`${esc(w.t)}<small>${w.d==="A"?"Across":"Down"} · ${w.w.length} letters</small>`;}
 }
 function selectWord(w,focus=true){if(!w)return;st.dir=w.d;const cs=cells(w);st.sel=cs.find(k=>!st.ent[k])??cs[0];paint();if(focus)fk();}
 function fk(){const i=$("ki");i.value=" ";try{i.focus({preventScroll:true})}catch(e){}setTimeout(showSel,350);}
@@ -518,14 +518,14 @@ function markPlay(){const s=store.get("cb:streak")||{},t=ld(new Date());if(s.las
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)drawStreak();});
 function drawStreak(){drawGardenBtn();drawRevBtn();const n=streakNow(),e=$("streak");if(!e)return;e.hidden=!n;const s=store.get("cb:streak")||{},m=Math.max(0,streakMiss(s)),fz=n?fzOf(s)-m:0;e.innerHTML="🔥 "+n+(fz>0?'<i class="fz">❄️'+(fz>1?fz:"")+'</i>':"");e.setAttribute("aria-label",n+" gün seri"+(fz>0?", "+fz+" buz":""));}
 const TREES=["pine","oak","autumn","cherry","cypress"];
-const SPECIALS=[{t:"palm",name:"Palmiye",lv:"A2",need:20},{t:"sakura",name:"Sakura",lv:"B1",need:25},{t:"gold",name:"Altın ağaç",lv:"B2",need:40}];
-const TNAMES={pine:"Çam",oak:"Meşe",autumn:"Sonbahar",cherry:"Kiraz",cypress:"Servi"};
+const SPECIALS=[{t:"palm",name:"Palm",lv:"A2",need:20},{t:"sakura",name:"Sakura",lv:"B1",need:25},{t:"gold",name:"Golden tree",lv:"B2",need:40}];
+const TNAMES={pine:"Pine",oak:"Oak",autumn:"Maple",cherry:"Cherry",cypress:"Cypress"};
 function isNight(){const h=new Date().getHours();return h>=19||h<6;}
 function skyHTML(){const rg=mulberry(4242);let o='';for(let i=0;i<46;i++){const s=(1+rg()*1.6).toFixed(1);o+=`<i class="st" style="left:${(rg()*100).toFixed(1)}%;top:${(rg()*62).toFixed(1)}%;width:${s}px;height:${s}px;animation-delay:-${(rg()*3).toFixed(2)}s;animation-duration:${(2+rg()*3).toFixed(1)}s"></i>`;}return o;}
 function moonSVG(W){if(!isNight())return "";const x=W-34,y=26,r=11;return `<defs><mask id="mmk"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+6}" cy="${y-4}" r="${r-1}" fill="#000"/></mask></defs><circle cx="${x}" cy="${y}" r="${r+7}" fill="#fdf6d8" opacity=".12"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fdf6d8" mask="url(#mmk)"/>`;}
 function fireflies(W,H,k){if(!isNight()||season()==="winter")return "";const rg=mulberry(77+k);let o='<defs><radialGradient id="ffg"><stop offset="0" stop-color="#fff07a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd94a" stop-opacity="0"/></radialGradient></defs>';for(let i=0;i<k;i++){const x=(rg()*W).toFixed(1),y=(H*0.25+rg()*H*0.6).toFixed(1),dx=((rg()-0.5)*30).toFixed(1),dy=((rg()-0.5)*22).toFixed(1),d=(3+rg()*4).toFixed(1),b=(-rg()*6).toFixed(1);o+=`<g transform="translate(${x} ${y})"><circle r="8" fill="url(#ffg)"><animate attributeName="opacity" values="0;1;0" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;${dx} ${dy};0 0" dur="${(+d*2).toFixed(1)}s" begin="${b}s" repeatCount="indefinite"/></circle><circle r="2" fill="#fff38a"><animate attributeName="opacity" values="0;1;0" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;${dx} ${dy};0 0" dur="${(+d*2).toFixed(1)}s" begin="${b}s" repeatCount="indefinite"/></circle></g>`;}return o;}
 function season(){const m=new Date().getMonth();return m===11||m<2?"winter":m<5?"spring":m<8?"summer":"autumn";}
-const SEASON={winter:{bg:"#e4edf4",g:["#eef4f8","#e2ebf1"],edge:"#c9d6df",name:"❄️ Kış"},spring:{bg:"#f3f9ea",g:["#9ad45a","#8cca4b"],edge:"#74b23c",name:"🌸 İlkbahar"},summer:{bg:"#f2f8ec",g:["#93cc4c","#86c043"],edge:"#6fa83a",name:"☀️ Yaz"},autumn:{bg:"#f8f2e3",g:["#c2c454","#b4b746"],edge:"#9a9d39",name:"🍂 Sonbahar"}};
+const SEASON={winter:{bg:"#e4edf4",g:["#eef4f8","#e2ebf1"],edge:"#c9d6df",name:"❄️ Winter"},spring:{bg:"#f3f9ea",g:["#9ad45a","#8cca4b"],edge:"#74b23c",name:"🌸 Spring"},summer:{bg:"#f2f8ec",g:["#93cc4c","#86c043"],edge:"#6fa83a",name:"☀️ Summer"},autumn:{bg:"#f8f2e3",g:["#c2c454","#b4b746"],edge:"#9a9d39",name:"🍂 Autumn"}};
 function totalDone(){let n=store.get("cb:rvn")||0;for(const l of LEVELS)for(let i=1;i<=nch(l);i++){const r=rec(l,"ch"+i);if(r&&r.done)n++;}return n;}
 function checkUnlocks(){const u=store.get("cb:unl")||{},grown=Math.floor(totalDone()/10),nw=[];for(const s of SPECIALS)if(!(s.t in u)&&doneCount(s.lv)>=s.need){u[s.t]=grown;nw.push(s);}if(nw.length)store.set("cb:unl",u);return nw;}
 function treeType(i){const u=store.get("cb:unl")||{},h=hashStr("t"+i),av=SPECIALS.filter(s=>(s.t in u)&&i>=u[s.t]).map(s=>s.t);if(av.length&&hashStr("s"+i)%3===0)return av[hashStr("q"+i)%av.length];return TREES[h%TREES.length];}
@@ -586,22 +586,22 @@ o+=sprout(x,y,1.4+p*0.22);return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true
 function drawGarden(){checkUnlocks();const se=season(),w=totalDone(),p=w%10,pl=plants(),pend=pending(),type="";
 const nt=isNight(),gd=$("garden");gd.classList.toggle("night",nt);gd.style.background=nt?"":SEASON[se].bg;if(nt&&!$("gsky").innerHTML)$("gsky").innerHTML=skyHTML();$("gseason").textContent=SEASON[se].name;
 $("gcur").innerHTML=curSVG(p,type);$("gtxt").textContent="💧 "+p+" / 10";$("gfill").style.width=(p*10)+"%";
-$("gsub").textContent=pend?("🌱 "+pend):((10-p)+" bölüm daha bitirince fidan hakkı kazanırsın.");
+$("gsub").textContent=pend?("🌱 "+pend):((10-p)+" more to a new sapling");
 const ic=t=>`<svg viewBox="0 0 40 46" aria-hidden="true">${treeSVG(t,20,42,0.95,false)}</svg>`;const tr=$("gtray");tr.hidden=!pend;tr.innerHTML=pend?('<div>'+availTypes().map(t=>`<button class="ti${t===selT?" sel":""}" data-t="${t}" aria-label="${(TNAMES[t]||SPECIALS.find(s=>s.t===t).name)} dik">${ic(t)}</button>`).join("")+'</div>'):"";
-$("gplot").innerHTML=gardenSVG(pl,pend);$("gcount").textContent=pl.length?("Bahçende "+pl.length+" ağaç var · toplam "+w+" bölüm"):pend?"":"Bahçen henüz boş. 10 bölüm bitirince ilk fidan hakkını kazanırsın.";
+$("gplot").innerHTML=gardenSVG(pl,pend);$("gcount").textContent=pl.length?(pl.length+(pl.length===1?" tree · ":" trees · ")+w+(w===1?" chapter":" chapters")):pend?"":"Your garden is empty. Finish 10 chapters to earn your first sapling.";
 const u=store.get("cb:unl")||{};
-$("gcol").innerHTML=TREES.map(t=>`<div class="tc">${ic(t)}<b>${TNAMES[t]}</b><small>Açık</small></div>`).join("")+SPECIALS.map(s=>{const ok=s.t in u,d=Math.min(doneCount(s.lv),s.need);return `<div class="tc${ok?" sp":" lk"}">${ic(s.t)}<b>${s.name}</b><small>${ok?"Açıldı ✓":s.lv+"'de "+s.need+" bölüm · "+d+"/"+s.need}</small></div>`;}).join("");}
+$("gcol").innerHTML=TREES.map(t=>`<div class="tc">${ic(t)}<b>${TNAMES[t]}</b><small>Unlocked</small></div>`).join("")+SPECIALS.map(s=>{const ok=s.t in u,d=Math.min(doneCount(s.lv),s.need);return `<div class="tc${ok?" sp":" lk"}">${ic(s.t)}<b>${s.name}</b><small>${ok?"Unlocked ✓":s.need+" in "+s.lv+" · "+d+"/"+s.need}</small></div>`;}).join("");}
 function openGarden(){try{if(!(history.state&&history.state.g))history.pushState({g:1},"");}catch(e){}const gn=$("gname");gn.value=store.get("cb:gname")||"";drawGarden();$("garden").hidden=false;document.body.classList.add("ingarden");}
 function hideGarden(){$("garden").hidden=true;document.body.classList.remove("ingarden");$("garden").style.transform="";}
 function closeGarden(){if(history.state&&history.state.g)history.back();else hideGarden();}
-function waterMsg(){const nw=checkUnlocks(),w=totalDone(),p=w%10;return (p===0?'<br><span class="wm">🌱 Fidan hakkı kazandın!</span>':'<br><span class="wm">💧 Ağacını suladın · '+p+'/10</span>')+nw.map(s=>'<br><span class="wm">🎉 Yeni ağaç türü açıldı: '+s.name+'!</span>').join("")+DECO.filter(d=>d[0]===w).map(d=>'<br><span class="wm">'+d[2]+'</span>').join("");}
+function waterMsg(){const nw=checkUnlocks(),w=totalDone(),p=w%10;return (p===0?'<br><span class="wm">🌱 You earned a sapling!</span>':'<br><span class="wm">💧 Tree watered · '+p+'/10</span>')+nw.map(s=>'<br><span class="wm">🎉 New tree unlocked: '+s.name+'!</span>').join("")+DECO.filter(d=>d[0]===w).map(d=>'<br><span class="wm">'+d[2]+'</span>').join("");}
 
 function after(){paint();save();const w=curWord();if(w&&cells(w).every((k,i)=>st.ent[k]===w.w[i]))markPlay();checkDone();}
 function checkDone(){if(st.done)return;for(const k in cellWord)if(st.ent[k]!==sol(+k))return;st.done=true;if(st.mode==="rv"){revCredit();store.set("cb:rvn",(store.get("cb:rvn")||0)+1);}const nr=st.miss||0;st.stars=nr===0?3:nr<=3?2:1;clearInterval(timer);save();drawLevels();paint();showDone(true);}
 function showDone(fresh){const m=Math.floor(st.sec/60),s=st.sec%60,nr=st.miss||0;
   const sv=st.stars||(nr===0?3:nr<=3?2:1);
-  const msg=(st.mode==="rv"?"↻ ✓ · ":st.mode==="ch"?`✓ Bölüm ${st.ch} bitti! · `:"Tebrikler! ")+(nr?`${nr} yanlış harf`:"hatasız!");
-  $("done").innerHTML=esc(msg)+(fresh&&((st.mode==="ch"&&!st.wasDone)||st.mode==="rv")?waterMsg():"")+(st.mode==="ch"&&st.ch<nch(st.lv)?'<br><button id="nxt">Sonraki bölüm ›</button>':"");$("done").className="on";
+  const msg=(st.mode==="rv"?"↻ ✓ · ":st.mode==="ch"?`✓ Chapter ${st.ch} complete! · `:"Well done! ")+(nr?`${nr} wrong letter${nr>1?"s":""}`:"no mistakes!");
+  $("done").innerHTML=esc(msg)+(fresh&&((st.mode==="ch"&&!st.wasDone)||st.mode==="rv")?waterMsg():"")+(st.mode==="ch"&&st.ch<nch(st.lv)?'<br><button id="nxt">Next chapter ›</button>':"");$("done").className="on";
   const nb=$("nxt");if(nb)nb.onclick=()=>openCh(st.ch+1);}
 function startTimer(){tick();timer=setInterval(()=>{if(document.hidden)return;st.sec++;tick();if(st.sec%10===0)save();},1000);}
 function tick(){$("tm").textContent=Math.floor(st.sec/60)+":"+String(st.sec%60).padStart(2,"0");}
@@ -665,9 +665,9 @@ g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.sc
 window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
 if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
 window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
-{const APPV="41";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="42";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
-try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
+try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="For full screen: tap the <b>⋮</b> menu → <b>Add to Home screen</b>, then open the game from the home screen icon.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
 }
 </script>
