@@ -43,7 +43,7 @@ html,body,button,a,.c,#mgrid,#grid{touch-action:manipulation}html,body{overscrol
 <style>
 .top{max-width:720px;margin:0 auto;padding:20px 16px 8px}
 .ttl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;row-gap:6px;gap:12px;flex-wrap:wrap;border-top:6px solid var(--ink);padding-top:10px}
-.ttl>*:not(.skinb):not(.stk):not(.gb){display:none!important}.stk{display:inline-flex!important;align-items:center;gap:3px;background:#FAEEDA;color:#633806;border-radius:999px;padding:4px 11px;font-size:15px;font-weight:700;line-height:1.2}.stk[hidden]{display:none!important}.ttl{padding-top:0;border-top:0!important;justify-content:flex-end!important}
+.ttl>*:not(.skinb):not(.stk):not(.gb){display:none!important}.stk{display:inline-flex!important;align-items:center;gap:3px;background:#FAEEDA;color:#633806;border-radius:999px;padding:4px 11px;font-size:15px;font-weight:700;line-height:1.2}.stk[hidden]{display:none!important}.stk .fz{font-style:normal;font-size:12px;margin-left:3px;padding-left:5px;border-left:1.5px solid rgba(99,56,6,.25);color:#2a6fa8}.ttl{padding-top:0;border-top:0!important;justify-content:flex-end!important}
 h1{font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0;font-weight:850;text-wrap:balance}
 .dt{display:flex;align-items:center;gap:4px}
 .dt button{width:44px;height:44px;border:0;background:none;font-size:22px;border-radius:8px}
@@ -461,10 +461,13 @@ function revCheck(){if(!st.g)return;const rv=revGet();
 function revCredit(){const rv=revGet();for(const w of st.g.words)if(w.w in rv&&!st.rvc[w.w]){st.rvc[w.w]=1;rv[w.w].k=(rv[w.w].k||0)+1;if(rv[w.w].k>=2)delete rv[w.w];}store.set("cb:rv",rv);}
 function openRev(){const rv=revGet();const ws=Object.entries(rv).sort((a,b)=>(a[1].k||0)-(b[1].k||0)).slice(0,30).map(([w,o])=>[w,o.c]);if(!ws.length)return;REVW=ws;
   try{history.pushState({ch:"rv"},"");}catch(e){}st.mode="rv";st.rvs=Date.now()%1000000;document.body.classList.remove("inmap");load();window.scrollTo(0,0);}
-function streakNow(){const s=store.get("cb:streak")||{},t=ld(new Date()),y=ld(new Date(Date.now()-864e5));return (s.last===t||s.last===y)?(s.n||0):0;}
-function markPlay(){const s=store.get("cb:streak")||{},t=ld(new Date());if(s.last===t)return;const y=ld(new Date(Date.now()-864e5));store.set("cb:streak",{last:t,n:s.last===y?(s.n||0)+1:1});drawStreak();}
+function dnum(s){const [a,b,c]=s.split("-").map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5);}
+function fzOf(s){return s.fz!=null?s.fz:(s.n||0)>=7?1:0;}
+function streakMiss(s){return s.last?dnum(ld(new Date()))-dnum(s.last)-1:99;}
+function streakNow(){const s=store.get("cb:streak")||{},m=streakMiss(s);return m<=fzOf(s)?(s.n||0):0;}
+function markPlay(){const s=store.get("cb:streak")||{},t=ld(new Date());if(s.last===t)return;const m=streakMiss(s);let fz=fzOf(s),n=1;if(m<=fz){fz-=Math.max(0,m);n=(s.n||0)+1;}if(n%7===0)fz=Math.min(2,fz+1);store.set("cb:streak",{last:t,n,fz});drawStreak();}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)drawStreak();});
-function drawStreak(){drawGardenBtn();drawRevBtn();const n=streakNow(),e=$("streak");if(!e)return;e.hidden=!n;e.textContent="🔥 "+n;e.setAttribute("aria-label",n+" gün seri");}
+function drawStreak(){drawGardenBtn();drawRevBtn();const n=streakNow(),e=$("streak");if(!e)return;e.hidden=!n;const s=store.get("cb:streak")||{},m=Math.max(0,streakMiss(s)),fz=n?fzOf(s)-m:0;e.innerHTML="🔥 "+n+(fz>0?'<i class="fz">❄️'+(fz>1?fz:"")+'</i>':"");e.setAttribute("aria-label",n+" gün seri"+(fz>0?", "+fz+" buz":""));}
 const TREES=["pine","oak","autumn","cherry","cypress"];
 const SPECIALS=[{t:"palm",name:"Palmiye",lv:"A2",need:20},{t:"sakura",name:"Sakura",lv:"B1",need:25},{t:"gold",name:"Altın ağaç",lv:"B2",need:40}];
 const TNAMES={pine:"Çam",oak:"Meşe",autumn:"Sonbahar",cherry:"Kiraz",cypress:"Servi"};
@@ -590,7 +593,7 @@ g.style.minWidth="0";g.style.width=Math.floor(w)+"px";fitClues();if(kb)window.sc
 window.fitPlay=fitPlay;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitPlay);};
 if(vv){vv.addEventListener("resize",q);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb")&&window.scrollY)window.scrollTo(0,0);});}
 window.addEventListener("resize",q);$("ki").addEventListener("focus",()=>setTimeout(q,60));$("ki").addEventListener("blur",()=>setTimeout(q,60));}
-{const APPV="36";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="37";const chk=()=>{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("cb:rv")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("cb:rv",v)}catch(e){}save();location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 {const SK=["pink","blue","yellow","lilac"],TC={pink:"#d6156c",blue:"#1d8ad3",yellow:"#e5501a",lilac:"#3a2aa0"};let s=store.get("cb:skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[s];};ap();for(const b of document.querySelectorAll(".skinb"))b.addEventListener("click",()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("cb:skin",s);ap();if(!document.body.classList.contains("inmap"))fk();});}
 try{const sa=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);if(!sa&&mob&&!store.get("cb:inst")){const and=/Android/i.test(navigator.userAgent);if(and)$("inst").firstElementChild.innerHTML="Tam ekran oynamak için: sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b>. Sonra oyunu ana ekrandaki simgeden aç.";$("inst").classList.add("on");}$("instx").onclick=()=>{$("inst").classList.remove("on");store.set("cb:inst",1);};}catch(e){}
 st.mode==="ch"?showMap():load();
